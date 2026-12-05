@@ -327,7 +327,7 @@ fi
 
 
 def _build_python_test_sh() -> str:
-    return """#!/bin/bash
+    return r"""#!/bin/bash
 set -u
 
 mkdir -p /logs/verifier

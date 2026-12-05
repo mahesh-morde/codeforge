@@ -22,8 +22,6 @@ from codeforge.analysis.models import CandidateOpportunity
 from codeforge.generation.errors import TaskQualityError
 from codeforge.generation.pipeline import run_generation_pipeline
 from codeforge.generation.providers.base import LLMProvider
-from codeforge.harbor.exporter import HarborExportConfig, export_package_to_harbor
-from codeforge.harbor.validator import validate_harbor_task_dir
 from codeforge.repository import git_revision
 from codeforge.validation import validate_package
 
@@ -228,6 +226,9 @@ def run_feature_factory(
             harbor_out_str: str | None = None
             harbor_valid = False
             if export_harbor:
+                from codeforge.harbor.exporter import HarborExportConfig, export_package_to_harbor
+                from codeforge.harbor.validator import validate_harbor_task_dir
+
                 h_slug = re.sub(
                     r"[^a-zA-Z0-9._-]+",
                     "-",

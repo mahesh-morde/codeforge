@@ -57,8 +57,7 @@ from pathlib import Path
 ctrf_path = Path("/logs/verifier/ctrf.json")
 reward_path = Path("/logs/verifier/reward.txt")
 if not ctrf_path.exists():
-    reward_path.write_text("0.0
-", encoding="utf-8")
+    reward_path.write_text("0.0\n", encoding="utf-8")
     raise SystemExit(0)
 
 try:
@@ -77,9 +76,7 @@ try:
         reward = f"{passed / total:.4f}".rstrip("0").rstrip(".") or "0.0"
         if reward in {"0", "1"}:
             reward = f"{reward}.0"
-    reward_path.write_text(reward + "
-", encoding="utf-8")
+    reward_path.write_text(reward + "\n", encoding="utf-8")
 except Exception:
-    reward_path.write_text("0.0
-", encoding="utf-8")
+    reward_path.write_text("0.0\n", encoding="utf-8")
 PYEOF
