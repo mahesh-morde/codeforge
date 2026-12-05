@@ -1,0 +1,83 @@
+{
+  "task_id": "click-exception-hints",
+  "candidate_id": "OPP-COMPLEX-aa144f",
+  "repository_name": "click",
+  "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "task_title": "Add optional hint rendering and to_dict serialization to ClickException",
+  "task_slug": "click-exception-hints",
+  "task_category": "feature_development",
+  "difficulty": "easy",
+  "problem_statement": "CLI applications raising ClickException often want to present an optional remediation hint alongside the primary error message and serialize structured exception details for telemetry or JSON error modes. Extend `ClickException` with optional `hint` support and a `to_dict()` helper.",
+  "background_context": "Target module `src/click/exceptions.py` in pallets/click at commit 08b803cf32ceb2ae6a772c62d5da42757a897d44.",
+  "expected_behavior": "`ClickException(message, hint='...')` stores `self.hint`. Calling `show()` outputs `Error: <message>` as before and writes a second `Hint: <hint>` line only when `hint` is provided. `to_dict()` returns `{'type': ..., 'exit_code': ..., 'message': ..., 'hint': ...}`.",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "description": "Accept optional `hint: str | None = None` in `ClickException.__init__` and store `self.hint`.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-002",
+      "description": "Print `Hint: {hint}` in `ClickException.show()` when `self.hint` is non-empty, leaving output identical when omitted.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-003",
+      "description": "Add `ClickException.to_dict(self) -> dict[str, t.Any]` returning type, exit_code, message, and hint.",
+      "priority": "must",
+      "verification": "automated_test"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "description": "ClickException('Failed', hint='Check API key').show(buf) outputs both Error and Hint lines.",
+      "testable": true
+    },
+    {
+      "id": "AC-002",
+      "description": "ClickException('Failed').show(buf) outputs only 'Error: Failed\\n' with no Hint line.",
+      "testable": true
+    },
+    {
+      "id": "AC-003",
+      "description": "ClickException('Boom', hint='Retry').to_dict() returns {'type': 'ClickException', 'exit_code': 1, 'message': 'Boom', 'hint': 'Retry'}.",
+      "testable": true
+    }
+  ],
+  "constraints": [
+    "Subclasses calling super().__init__(message) without `hint` must continue working unchanged.",
+    "Do not alter ClickException.exit_code default or __str__ output."
+  ],
+  "out_of_scope": [
+    "Automatic localization of custom hints",
+    "Changing UsageError help hint formatting"
+  ],
+  "target_files": [
+    "src/click/exceptions.py"
+  ],
+  "target_symbols": [
+    "ClickException",
+    "__init__",
+    "show",
+    "to_dict"
+  ],
+  "affected_components": [
+    "src/click/exceptions.py"
+  ],
+  "expected_test_framework": "pytest",
+  "expected_test_command": [
+    "pytest",
+    "-q"
+  ],
+  "variation_dimensions": {
+    "domain": "exception_diagnostics",
+    "mechanism": "structured_error_payload",
+    "module": "click.exceptions.ClickException"
+  },
+  "estimated_complexity": "easy",
+  "task_quality_warnings": [],
+  "generation_metadata": null
+}

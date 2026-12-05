@@ -1,0 +1,14 @@
+{
+  "provider": "cohere-reference-factory",
+  "model": "command-a-03-2025",
+  "prompt_version": "1.0",
+  "generation_timestamp": "2026-12-05T17:39:04.653063+00:00",
+  "seed": null,
+  "source_candidate_id": "OPP-COMPLEX-4a8b41",
+  "source_manifest_hash": "667770f0c260f2dfcf91207a849b4dded73394ab96035e928f094f36820aa95c",
+  "source_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "generation_stage": "package_assembly",
+  "token_usage": {},
+  "estimated_cost": null,
+  "generation_warnings": []
+}

@@ -1,0 +1,67 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..213fec9 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -353,17 +353,29 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     choices: tuple[_ValueT_co, ...]
+     case_sensitive: bool
++    aliases: dict[str, _ValueT_co]
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[_ValueT_co],
++        case_sensitive: bool = True,
++        aliases: cabc.Mapping[str, _ValueT_co] | None = None,
+     ) -> None:
+         self.choices = tuple(choices)
+         self.case_sensitive = case_sensitive
++        resolved_aliases = dict(aliases) if aliases is not None else {}
++        for alias_key, canonical_target in resolved_aliases.items():
++            if canonical_target not in self.choices:
++                raise ValueError(
++                    f"Alias {alias_key!r} maps to unknown choice {canonical_target!r}."
++                )
++        self.aliases = resolved_aliases
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+         return {
+             "choices": self.choices,
+             "case_sensitive": self.case_sensitive,
++            "aliases": dict(self.aliases),  # type: ignore[typeddict-unknown-key]
+             **super().to_info_dict(),
+         }
+ 
+@@ -444,18 +456,19 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         normed_value = self.normalize_choice(choice=value, ctx=ctx)
+         normalized_mapping = self._normalized_mapping(ctx=ctx)
+ 
+-        try:
+-            return next(
+-                original
+-                for original, normalized in normalized_mapping.items()
+-                if normalized == normed_value
+-            )
+-        except StopIteration:
+-            self.fail(
+-                self.get_invalid_choice_message(value=value, ctx=ctx),
+-                param=param,
+-                ctx=ctx,
+-            )
++        for original, normalized in normalized_mapping.items():
++            if normalized == normed_value:
++                return original
++
++        for alias_key, canonical_target in self.aliases.items():
++            if self.normalize_choice(choice=alias_key, ctx=ctx) == normed_value:
++                return canonical_target
++
++        self.fail(
++            self.get_invalid_choice_message(value=value, ctx=ctx),
++            param=param,
++            ctx=ctx,
++        )
+ 
+     def get_invalid_choice_message(self, value: t.Any, ctx: Context | None) -> str:
+         """Get the error message when the given choice is invalid.

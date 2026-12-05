@@ -1,0 +1,76 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 6021c96..163caf5 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -55,7 +55,12 @@ def make_str(value: t.Any) -> str:
+     return str(value)
+ 
+ 
+-def _make_default_short_help(help: str, max_length: int = 45) -> str:
++def _make_default_short_help(
++    help: str,
++    max_length: int = 45,
++    ellipsis: str = "...",
++    first_sentence_only: bool = True,
++) -> str:
+     """Returns a condensed version of help string.
+ 
+     :meta private:
+@@ -70,15 +75,16 @@ def _make_default_short_help(help: str, max_length: int = 45) -> str:
+     if not words:
+         return ""
+ 
+-    last_index = len(words) - 1
++    if first_sentence_only:
++        last_index = len(words) - 1
+ 
+-    # A period ends a sentence when it closes the text, or when the next word
+-    # does not start in lowercase. A lowercase word continues the sentence, so
+-    # the period belongs to an abbreviation such as "vs.".
+-    for i, word in enumerate(words):
+-        if word.endswith(".") and (i == last_index or not words[i + 1][0].islower()):
+-            words = words[: i + 1]
+-            break
++        # A period ends a sentence when it closes the text, or when the next word
++        # does not start in lowercase. A lowercase word continues the sentence, so
++        # the period belongs to an abbreviation such as "vs.".
++        for i, word in enumerate(words):
++            if word.endswith(".") and (i == last_index or not words[i + 1][0].islower()):
++                words = words[: i + 1]
++                break
+ 
+     text = " ".join(words)
+ 
+@@ -86,14 +92,29 @@ def _make_default_short_help(help: str, max_length: int = 45) -> str:
+         return text
+ 
+     # The suffix alone does not fit, and shorten() rejects such a width.
+-    if max_length < len("..."):
+-        return "..."
++    if max_length < len(ellipsis):
++        return ellipsis
+ 
+     # Imported late to keep the import footprint small.
+     import textwrap
+ 
+     # Do not split hyphenated words.
+-    return textwrap.shorten(text, max_length, placeholder="...", break_on_hyphens=False)
++    return textwrap.shorten(text, max_length, placeholder=ellipsis, break_on_hyphens=False)
++
++
++def format_short_help(
++    help: str,
++    max_length: int = 45,
++    ellipsis: str = "...",
++    first_sentence_only: bool = True,
++) -> str:
++    """Condense a help string to fit within ``max_length`` using ``ellipsis``."""
++    return _make_default_short_help(
++        help,
++        max_length=max_length,
++        ellipsis=ellipsis,
++        first_sentence_only=first_sentence_only,
++    )
+ 
+ 
+ class _LazyFile:

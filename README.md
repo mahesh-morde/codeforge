@@ -9,7 +9,7 @@ CodeForge turns any public or local Git repository into **realistic, validated, 
 
 | Criterion | Weight | How CodeForge Delivers |
 | :--- | :---: | :--- |
-| **Working Implementation** | **25%** | Complete end-to-end CLI & FastAPI Web UI (`codeforge ui`), public Git URL cloning (`codeforge clone`), Cohere Command A + offline Mock synthesis, isolated Git worktree validation, and a passing test suite (`229 passed`). |
+| **Working Implementation** | **25%** | Complete end-to-end CLI & FastAPI Web UI (`codeforge ui`), public Git URL cloning (`codeforge clone`), Cohere Command A + offline Mock synthesis, Harbor v0.25.x task exports (`harbor-export`, `factory`), isolated Git worktree validation, and a passing test suite (`235 passed`). |
 | **Accuracy & Validation** | **25%** | Two-phase differential validation proves feature tests **FAIL** on unmodified base code (Phase A) and **PASS** after applying the reference patch alongside regression suites (Phase B), backed by Q1–Q9 qualification gates and AST mutation kill scores. |
 | **Meaningful Variation** | **20%** | Discovers diverse candidate types (`untested_module`, `complexity_hotspot`, `todo_fixme`, `extension_point`, `boundary_condition`, `error_handling_gap`, etc.) across repositories, difficulties, HHI concentration, and normalized Shannon entropy. |
 | **Originality & Engineering** | **15%** | Zero-Docker architecture using disposable Git worktrees, LLM diff hunk auto-normalization, 1-retry test syntax validation, SHA-256 dataset & evaluation tamper seals, and a built-in **Reports Hub** + integrated terminal in the Web UI. |
@@ -95,7 +95,22 @@ Inside the browser (`http://127.0.0.1:8000`):
 python examples/phase-7-demo/run_demo.py
 ```
 
-### 2. Clone & Analyze Any Public Git Repository
+### 2. Run Automated 5-Task Feature Factory & Harbor v0.25.x Export (`pallets/click` / `zod` / `jsoncpp`)
+```bash
+# Clone one of the designated Challenge 01 starter repositories
+codeforge clone https://github.com/pallets/click.git --analyze --analysis-out output/analysis/click
+
+# Generate 5 substantively distinct feature tasks + Harbor v0.25.x directories
+codeforge factory repos/click --count 5 --provider cohere --repo-url https://github.com/pallets/click.git --validate --allow-local-exec --out output/factory/click
+
+# Export any single task or assembled dataset to Harbor v0.25.x format
+codeforge harbor-export output/tasks/click/task-001 --repo-url https://github.com/pallets/click.git --out output/harbor/task-001
+codeforge dataset export datasets/my-bench/1.0.0 --format harbor --out exports/harbor
+```
+
+5 pre-verified `pallets/click` Harbor v0.25.x sample tasks (baseline commit `08b803cf32ceb2ae6a772c62d5da42757a897d44`, `harbor lint` passing, 100% AST mutation kill score, Q1–Q9 `QUALIFIED`) are included in [`examples/harbor-samples/click/`](examples/harbor-samples/click/README.md). Submission deck copy is available in [`docs/phase-7/SUBMISSION_DECK_CONTENT.md`](docs/phase-7/SUBMISSION_DECK_CONTENT.md).
+
+### 3. Clone & Analyze Any Public Git Repository
 ```bash
 codeforge clone https://github.com/owner/repo.git --analyze --analysis-out output/analysis/repo
 # Or inspect/analyze directly:

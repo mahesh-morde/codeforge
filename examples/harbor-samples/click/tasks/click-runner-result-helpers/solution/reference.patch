@@ -1,0 +1,43 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index ac9a93d..1200d69 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -333,6 +333,38 @@ class Result:
+             "\r\n", "\n"
+         )
+ 
++    def json(self) -> t.Any:
++        """Parse ``self.stdout`` as JSON, raising ValueError with context on failure."""
++        import json
++
++        try:
++            return json.loads(self.stdout)
++        except json.JSONDecodeError as exc:
++            raise ValueError(
++                f"Failed to parse Result stdout as JSON (exit_code={self.exit_code}): {exc}; "
++                f"stdout={self.stdout[:200]!r}"
++            ) from exc
++
++    def stdout_lines(
++        self, strip: bool = False, skip_empty: bool = False
++    ) -> list[str]:
++        """Return lines from ``self.stdout`` with optional stripping and filtering."""
++        lines = self.stdout.splitlines()
++        if strip:
++            lines = [line.strip() for line in lines]
++        if skip_empty:
++            lines = [line for line in lines if line]
++        return lines
++
++    def assert_exit_code(self, expected: int = 0) -> Result:
++        """Assert ``self.exit_code == expected`` with diagnostic output and return self."""
++        if self.exit_code != expected:
++            raise AssertionError(
++                f"Expected exit code {expected}, got {self.exit_code}; "
++                f"stdout={self.stdout!r}, stderr={self.stderr!r}, exception={self.exception!r}"
++            )
++        return self
++
+     def __repr__(self) -> str:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"

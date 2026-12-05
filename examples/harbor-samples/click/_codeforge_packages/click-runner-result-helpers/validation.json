@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "task_id": "click-runner-result-helpers",
+  "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "package_sha256": "ee1a6f926863b3f04fbbabf3e48ae4ce5bd6a68bda9456190a5e4cc6befa31fe",
+  "overall_passed": true,
+  "backend": "local",
+  "patch_result": {
+    "applied": true,
+    "patch_path": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/_codeforge_packages/click-runner-result-helpers/reference.patch",
+    "message": "Patch applied cleanly",
+    "duration_seconds": 0.0
+  },
+  "baseline_worktree": "/private/var/folders/lm/ydgmwhrn1b52x35q5thqrf8m0000gn/T/codeforge-worktrees-mm69cn3z/baseline-0d1d8819d4",
+  "reference_worktree": "/private/var/folders/lm/ydgmwhrn1b52x35q5thqrf8m0000gn/T/codeforge-worktrees-mm69cn3z/reference-eccabf7a46",
+  "results": [
+    {
+      "name": "baseline_suite",
+      "kind": "baseline",
+      "phase": "pre_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_testing.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expected_outcome": "pass",
+      "actual_outcome": "pass",
+      "status": "passed",
+      "passed": true,
+      "gate_passed": true,
+      "duration_seconds": 0.324,
+      "stdout": "......................................................s...........       [100%]\n65 passed, 1 skipped in 0.09s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    },
+    {
+      "name": "feature_suite",
+      "kind": "feature",
+      "phase": "pre_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_runner_result_helpers_feature.py"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 0,
+      "expected_outcome": "fail",
+      "actual_outcome": "fail",
+      "status": "failed",
+      "passed": false,
+      "gate_passed": true,
+      "duration_seconds": 0.267,
+      "stdout": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n______________________ test_result_json_parsing_and_error ______________________\n\n    def test_result_json_parsing_and_error():\n        @click.command()\n        def cmd():\n            click.echo(json.dumps({\"ok\": True, \"count\": 3}))\n    \n        res = CliRunner().invoke(cmd)\n>       assert res.assert_exit_code(0) is res\n               ^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'Result' object has no attribute 'assert_exit_code'\n\ntests/test_click_runner_result_helpers_feature.py:13: AttributeError\n____________ test_result_stdout_lines_and_assert_exit_code_failure _____________\n\n    def test_result_stdout_lines_and_assert_exit_code_failure():\n        @click.command()\n        def lines_cmd():\n            click.echo(\"  alpha  \")\n            click.echo(\"\")\n            click.echo(\"  beta  \")\n    \n        res = CliRunner().invoke(lines_cmd)\n>       assert res.stdout_lines(strip=True, skip_empty=True) == [\"alpha\", \"beta\"]\n               ^^^^^^^^^^^^^^^^\nE       AttributeError: 'Result' object has no attribute 'stdout_lines'\n\ntests/test_click_runner_result_helpers_feature.py:33: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_click_runner_result_helpers_feature.py::test_result_json_parsing_and_error\nFAILED tests/test_click_runner_result_helpers_feature.py::test_result_stdout_lines_and_assert_exit_code_failure\n2 failed in 0.03s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    },
+    {
+      "name": "baseline_suite",
+      "kind": "baseline",
+      "phase": "post_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_testing.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expected_outcome": "pass",
+      "actual_outcome": "pass",
+      "status": "passed",
+      "passed": true,
+      "gate_passed": true,
+      "duration_seconds": 0.42,
+      "stdout": "......................................................s...........       [100%]\n65 passed, 1 skipped in 0.14s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    },
+    {
+      "name": "feature_suite",
+      "kind": "feature",
+      "phase": "post_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_runner_result_helpers_feature.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expected_outcome": "pass",
+      "actual_outcome": "pass",
+      "status": "passed",
+      "passed": true,
+      "gate_passed": true,
+      "duration_seconds": 0.243,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    },
+    {
+      "name": "regression_suite",
+      "kind": "regression",
+      "phase": "post_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_runner_result_helpers_regression.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expected_outcome": "pass",
+      "actual_outcome": "pass",
+      "status": "passed",
+      "passed": true,
+      "gate_passed": true,
+      "duration_seconds": 0.228,
+      "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    }
+  ],
+  "gate_summary": {
+    "pre_patch_baseline_baseline_suite": true,
+    "pre_patch_feature_feature_suite": true,
+    "post_patch_baseline_baseline_suite": true,
+    "post_patch_feature_feature_suite": true,
+    "post_patch_regression_regression_suite": true
+  },
+  "limitations": [],
+  "failure_reasons": [],
+  "sandbox_metadata": {
+    "backend": "local",
+    "allow_local_exec": true
+  }
+}

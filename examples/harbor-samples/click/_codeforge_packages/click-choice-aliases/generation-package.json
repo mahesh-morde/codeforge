@@ -1,0 +1,211 @@
+{
+  "package_schema_version": "1.0",
+  "task_id": "click-choice-aliases",
+  "candidate_id": "OPP-COMPLEX-0b1dcb",
+  "repository_name": "click",
+  "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "repository_manifest_hash": "667770f0c260f2dfcf91207a849b4dded73394ab96035e928f094f36820aa95c",
+  "task_spec": {
+    "task_id": "click-choice-aliases",
+    "candidate_id": "OPP-COMPLEX-0b1dcb",
+    "repository_name": "click",
+    "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "task_title": "Add canonical choice aliases support to click.Choice",
+    "task_slug": "click-choice-aliases",
+    "task_category": "feature_development",
+    "difficulty": "medium",
+    "problem_statement": "CLI options configured with click.Choice currently require users to supply an exact member from `choices` (modulo case sensitivity). Add an optional `aliases` mapping parameter to `click.Choice` so developers can register alternative input tokens (for example `{'yml': 'yaml', 'js': 'json'}`) that resolve transparently to a canonical entry in `choices`.",
+    "background_context": "Target module `src/click/types.py` in pallets/click at commit 08b803cf32ceb2ae6a772c62d5da42757a897d44.",
+    "expected_behavior": "Passing an alias returns the canonical target choice value. If `case_sensitive=False`, alias matching and `ctx.token_normalize_func` apply to alias keys just like primary choices. Invalid alias targets (values not in `choices`) raise ValueError during Choice initialization.",
+    "requirements": [
+      {
+        "id": "REQ-001",
+        "description": "Accept optional `aliases: cabc.Mapping[str, _ValueT_co] | None = None` in `Choice.__init__`.",
+        "priority": "must",
+        "verification": "automated_test"
+      },
+      {
+        "id": "REQ-002",
+        "description": "Validate at initialization that every alias value exists in `self.choices`, raising `ValueError` otherwise.",
+        "priority": "must",
+        "verification": "automated_test"
+      },
+      {
+        "id": "REQ-003",
+        "description": "Resolve normalized alias keys to canonical choice values inside `Choice.convert`, honoring `case_sensitive` and `ctx.token_normalize_func`.",
+        "priority": "must",
+        "verification": "automated_test"
+      },
+      {
+        "id": "REQ-004",
+        "description": "Include serialized `aliases` metadata in `Choice.to_info_dict()` without altering `get_metavar` output.",
+        "priority": "should",
+        "verification": "automated_test"
+      }
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "AC-001",
+        "description": "Choice(['json', 'yaml'], aliases={'yml': 'yaml'}).convert('yml', None, None) returns 'yaml'.",
+        "testable": true
+      },
+      {
+        "id": "AC-002",
+        "description": "With case_sensitive=False, Choice(['json', 'yaml'], case_sensitive=False, aliases={'YML': 'yaml'}).convert('yml', None, None) returns 'yaml'.",
+        "testable": true
+      },
+      {
+        "id": "AC-003",
+        "description": "Constructing Choice(['json', 'yaml'], aliases={'bad': 'toml'}) raises ValueError.",
+        "testable": true
+      },
+      {
+        "id": "AC-004",
+        "description": "Passing an unknown value still fails with click.BadParameter.",
+        "testable": true
+      }
+    ],
+    "constraints": [
+      "Preserve existing positional/keyword defaults of Choice.__init__(choices, case_sensitive=True).",
+      "Do not alter get_metavar() output format for existing choices."
+    ],
+    "out_of_scope": [
+      "Shell completion alias expansion",
+      "Fuzzy typo suggestions"
+    ],
+    "target_files": [
+      "src/click/types.py"
+    ],
+    "target_symbols": [
+      "Choice",
+      "convert",
+      "normalize_choice"
+    ],
+    "affected_components": [
+      "src/click/types.py"
+    ],
+    "expected_test_framework": "pytest",
+    "expected_test_command": [
+      "pytest",
+      "-q"
+    ],
+    "variation_dimensions": {
+      "domain": "parameter_type_normalization",
+      "mechanism": "alias_mapping_resolution",
+      "module": "click.types.Choice"
+    },
+    "estimated_complexity": "medium",
+    "task_quality_warnings": [],
+    "generation_metadata": null
+  },
+  "reference_patch": {
+    "artifact_id": "patch-click-choice-aliases",
+    "task_id": "click-choice-aliases",
+    "base_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "patch_content": "diff --git a/src/click/types.py b/src/click/types.py\nindex 5d11e9f..213fec9 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -353,17 +353,29 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\n \n     choices: tuple[_ValueT_co, ...]\n     case_sensitive: bool\n+    aliases: dict[str, _ValueT_co]\n \n     def __init__(\n-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True\n+        self,\n+        choices: cabc.Iterable[_ValueT_co],\n+        case_sensitive: bool = True,\n+        aliases: cabc.Mapping[str, _ValueT_co] | None = None,\n     ) -> None:\n         self.choices = tuple(choices)\n         self.case_sensitive = case_sensitive\n+        resolved_aliases = dict(aliases) if aliases is not None else {}\n+        for alias_key, canonical_target in resolved_aliases.items():\n+            if canonical_target not in self.choices:\n+                raise ValueError(\n+                    f\"Alias {alias_key!r} maps to unknown choice {canonical_target!r}.\"\n+                )\n+        self.aliases = resolved_aliases\n \n     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:\n         return {\n             \"choices\": self.choices,\n             \"case_sensitive\": self.case_sensitive,\n+            \"aliases\": dict(self.aliases),  # type: ignore[typeddict-unknown-key]\n             **super().to_info_dict(),\n         }\n \n@@ -444,18 +456,19 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\n         normed_value = self.normalize_choice(choice=value, ctx=ctx)\n         normalized_mapping = self._normalized_mapping(ctx=ctx)\n \n-        try:\n-            return next(\n-                original\n-                for original, normalized in normalized_mapping.items()\n-                if normalized == normed_value\n-            )\n-        except StopIteration:\n-            self.fail(\n-                self.get_invalid_choice_message(value=value, ctx=ctx),\n-                param=param,\n-                ctx=ctx,\n-            )\n+        for original, normalized in normalized_mapping.items():\n+            if normalized == normed_value:\n+                return original\n+\n+        for alias_key, canonical_target in self.aliases.items():\n+            if self.normalize_choice(choice=alias_key, ctx=ctx) == normed_value:\n+                return canonical_target\n+\n+        self.fail(\n+            self.get_invalid_choice_message(value=value, ctx=ctx),\n+            param=param,\n+            ctx=ctx,\n+        )\n \n     def get_invalid_choice_message(self, value: t.Any, ctx: Context | None) -> str:\n         \"\"\"Get the error message when the given choice is invalid.\n",
+    "changed_files": [
+      "src/click/types.py"
+    ],
+    "additions": 26,
+    "deletions": 13,
+    "patch_sha256": "9c3098c401e28b57ed763878ed134a5f0eec5214d88adf856a4c2f76131a82df",
+    "generation_metadata": null,
+    "validation_status": "pending"
+  },
+  "feature_tests": {
+    "artifact_id": "feat-test-click-choice-aliases",
+    "task_id": "click-choice-aliases",
+    "test_type": "feature",
+    "framework": "pytest",
+    "test_files": [
+      "test_click_choice_aliases_feature.py"
+    ],
+    "test_content": {
+      "tests/test_click_choice_aliases_feature.py": "import pytest\nimport click\n\n\ndef test_choice_aliases_basic_resolution():\n    choice = click.Choice([\"json\", \"yaml\", \"toml\"], aliases={\"yml\": \"yaml\", \"js\": \"json\"})\n    assert choice.convert(\"yml\", None, None) == \"yaml\"\n    assert choice.convert(\"js\", None, None) == \"json\"\n    assert choice.convert(\"yaml\", None, None) == \"yaml\"\n\n\ndef test_choice_aliases_case_insensitive():\n    choice = click.Choice([\"json\", \"yaml\"], case_sensitive=False, aliases={\"YML\": \"yaml\"})\n    assert choice.convert(\"yml\", None, None) == \"yaml\"\n    assert choice.convert(\"YML\", None, None) == \"yaml\"\n\n\ndef test_choice_aliases_invalid_target_raises_value_error():\n    with pytest.raises(ValueError, match=\"unknown choice\"):\n        click.Choice([\"json\", \"yaml\"], aliases={\"bad\": \"xml\"})\n\n\ndef test_choice_aliases_rejects_unmapped_input():\n    choice = click.Choice([\"json\", \"yaml\"], aliases={\"yml\": \"yaml\"})\n    with pytest.raises(click.BadParameter):\n        choice.convert(\"xml\", None, None)\n"
+    },
+    "expected_behavior_covered": [],
+    "acceptance_criteria_covered": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004"
+    ],
+    "generation_metadata": null,
+    "validation_status": "pending"
+  },
+  "regression_tests": {
+    "artifact_id": "reg-test-click-choice-aliases",
+    "task_id": "click-choice-aliases",
+    "test_type": "regression",
+    "framework": "pytest",
+    "test_files": [
+      "test_click_choice_aliases_regression.py"
+    ],
+    "test_content": {
+      "tests/test_click_choice_aliases_regression.py": "import click\n\n\ndef test_choice_regression_default_behavior():\n    choice = click.Choice([\"red\", \"green\", \"blue\"])\n    assert choice.convert(\"red\", None, None) == \"red\"\n    assert choice.to_info_dict()[\"choices\"] == (\"red\", \"green\", \"blue\")\n"
+    },
+    "expected_behavior_covered": [
+      "Existing Click API compatibility"
+    ],
+    "acceptance_criteria_covered": [],
+    "generation_metadata": null,
+    "validation_status": "pending"
+  },
+  "task_quality_review": {
+    "task_id": "click-choice-aliases",
+    "quality_score": 100,
+    "quality_band": "high",
+    "warnings": [],
+    "blocking_issues": [],
+    "review_reasons": [
+      "Task title is descriptive",
+      "Problem statement provides clear context",
+      "Defined 4 testable acceptance criteria"
+    ],
+    "passed": true
+  },
+  "patch_review": {
+    "patch_sha256": "9c3098c401e28b57ed763878ed134a5f0eec5214d88adf856a4c2f76131a82df",
+    "criteria_coverage": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004"
+    ],
+    "scope_compliance": true,
+    "unrelated_changes": [],
+    "risky_changes": [],
+    "missing_requirements": [],
+    "review_warnings": [],
+    "review_status": "passed"
+  },
+  "candidate_suitability": {
+    "candidate_id": "OPP-COMPLEX-0b1dcb",
+    "suitability_score": 92,
+    "suitability_band": "high",
+    "reasons": [
+      "Target files verified on disk: ['src/click/types.py']",
+      "Complexity hotspot indicates rich decision logic suitable for boundary verification"
+    ],
+    "risks": [],
+    "required_human_review": false
+  },
+  "package_metadata": {
+    "provider": "cohere-reference-factory",
+    "model": "command-a-03-2025",
+    "prompt_version": "1.0",
+    "generation_timestamp": "2026-12-05T17:39:00.621618+00:00",
+    "seed": null,
+    "source_candidate_id": "OPP-COMPLEX-0b1dcb",
+    "source_manifest_hash": "667770f0c260f2dfcf91207a849b4dded73394ab96035e928f094f36820aa95c",
+    "source_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "generation_stage": "package_assembly",
+    "token_usage": {},
+    "estimated_cost": null,
+    "generation_warnings": []
+  },
+  "generation_status": "completed",
+  "validation_status": "not_run",
+  "warnings": [],
+  "package_sha256": "9e8a5af5bea3fafb3b5a9f60356f0eb662017701a0b147184f523911454ecf8f"
+}

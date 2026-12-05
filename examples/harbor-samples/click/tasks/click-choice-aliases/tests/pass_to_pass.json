@@ -1,0 +1,4 @@
+[
+  "tests/test_types/test_Choice.py",
+  "/tests/test_click_choice_aliases_regression.py::test_choice_regression_default_behavior"
+]

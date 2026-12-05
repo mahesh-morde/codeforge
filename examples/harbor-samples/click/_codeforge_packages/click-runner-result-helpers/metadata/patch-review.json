@@ -1,0 +1,14 @@
+{
+  "patch_sha256": "6ed0cb35c773f4f78cdf238cec8d3c4d5c0e42ab50d7fe22e32634fefb0dbad9",
+  "criteria_coverage": [
+    "AC-001",
+    "AC-002",
+    "AC-003"
+  ],
+  "scope_compliance": true,
+  "unrelated_changes": [],
+  "risky_changes": [],
+  "missing_requirements": [],
+  "review_warnings": [],
+  "review_status": "passed"
+}

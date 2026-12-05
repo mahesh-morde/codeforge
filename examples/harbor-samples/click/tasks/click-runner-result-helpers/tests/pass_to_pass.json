@@ -1,0 +1,4 @@
+[
+  "tests/test_testing.py",
+  "/tests/test_click_runner_result_helpers_regression.py::test_runner_regression_output_and_exit_code"
+]

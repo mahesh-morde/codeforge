@@ -1,0 +1,52 @@
+{
+  "dataset_id": "ds-click-harbor-bench-1.0.0",
+  "dataset_path": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/dataset/click-harbor-bench/1.0.0",
+  "dataset_hash": "97989922b80667a402c7267b3a4fc8c3f5e2c815276e84136102aa2aea1d52d0",
+  "built_at": "2026-12-05T17:39:19.275026+00:00",
+  "dry_run": false,
+  "total_discovered": 5,
+  "included_tasks": 5,
+  "excluded_tasks": 0,
+  "qualified_count": 5,
+  "provisional_count": 0,
+  "manifest_sha256": "71e23371d7d239fccfdb212462f699347b005cf72a9682b88310e7dfc55ebd1e",
+  "duration_seconds": 0.02,
+  "warnings": [],
+  "task_decisions": [
+    {
+      "task_id": "click-choice-aliases",
+      "package_path": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/_codeforge_packages/click-choice-aliases",
+      "qualification_status": "qualified",
+      "included": true,
+      "decision_reason": "Task is fully qualified with sandbox execution evidence."
+    },
+    {
+      "task_id": "click-exception-hints",
+      "package_path": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/_codeforge_packages/click-exception-hints",
+      "qualification_status": "qualified",
+      "included": true,
+      "decision_reason": "Task is fully qualified with sandbox execution evidence."
+    },
+    {
+      "task_id": "click-help-bullet-sections",
+      "package_path": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/_codeforge_packages/click-help-bullet-sections",
+      "qualification_status": "qualified",
+      "included": true,
+      "decision_reason": "Task is fully qualified with sandbox execution evidence."
+    },
+    {
+      "task_id": "click-runner-result-helpers",
+      "package_path": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/_codeforge_packages/click-runner-result-helpers",
+      "qualification_status": "qualified",
+      "included": true,
+      "decision_reason": "Task is fully qualified with sandbox execution evidence."
+    },
+    {
+      "task_id": "click-short-help-ellipsis",
+      "package_path": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/_codeforge_packages/click-short-help-ellipsis",
+      "qualification_status": "qualified",
+      "included": true,
+      "decision_reason": "Task is fully qualified with sandbox execution evidence."
+    }
+  ]
+}

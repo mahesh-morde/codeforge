@@ -1,0 +1,93 @@
+{
+  "task_id": "click-help-bullet-sections",
+  "candidate_id": "OPP-COMPLEX-4a8b41",
+  "repository_name": "click",
+  "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "task_title": "Add write_bullets and write_kv_list helpers to HelpFormatter",
+  "task_slug": "click-help-bullet-sections",
+  "task_category": "feature_development",
+  "difficulty": "medium",
+  "problem_statement": "Click's HelpFormatter provides `write_text` and `write_dl`, but CLI plugins often need cleanly wrapped bulleted lists and aligned key-value summary sections inside `--help` output. Extend `HelpFormatter` with `write_bullets` and `write_kv_list` methods.",
+  "background_context": "Target module `src/click/formatting.py` in pallets/click at commit 08b803cf32ceb2ae6a772c62d5da42757a897d44.",
+  "expected_behavior": "`write_bullets(items, bullet='- ')` wraps each item to `self.width` using `self.current_indent` plus hanging indentation matching the bullet prefix width. `write_kv_list(pairs, sep=': ')` writes key/value pairs honoring `self.current_indent` and wraps long values cleanly across lines.",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "description": "Implement `HelpFormatter.write_bullets(self, items: cabc.Iterable[str], bullet: str = '- ') -> None`.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-002",
+      "description": "Preserve hanging indentation equal to `len(' ' * self.current_indent + bullet)` on wrapped bullet lines.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-003",
+      "description": "Implement `HelpFormatter.write_kv_list(self, pairs: cabc.Iterable[tuple[str, str]], sep: str = ': ') -> None`.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-004",
+      "description": "Skip empty iterables cleanly without raising errors.",
+      "priority": "must",
+      "verification": "automated_test"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "description": "write_bullets wraps a long bullet item within formatter width with aligned continuation lines.",
+      "testable": true
+    },
+    {
+      "id": "AC-002",
+      "description": "write_bullets respects current_indent inside `formatter.section(...)`.",
+      "testable": true
+    },
+    {
+      "id": "AC-003",
+      "description": "write_kv_list aligns keys with the separator and wraps long values cleanly.",
+      "testable": true
+    },
+    {
+      "id": "AC-004",
+      "description": "Empty iterables leave formatter buffer unchanged.",
+      "testable": true
+    }
+  ],
+  "constraints": [
+    "Reuse wrap_text and term_len helpers already in click.formatting.",
+    "Preserve existing HelpFormatter.write_dl and write_text signatures and outputs."
+  ],
+  "out_of_scope": [
+    "Markdown table parsing",
+    "ANSI color theme injection"
+  ],
+  "target_files": [
+    "src/click/formatting.py"
+  ],
+  "target_symbols": [
+    "HelpFormatter",
+    "write_bullets",
+    "write_kv_list"
+  ],
+  "affected_components": [
+    "src/click/formatting.py"
+  ],
+  "expected_test_framework": "pytest",
+  "expected_test_command": [
+    "pytest",
+    "-q"
+  ],
+  "variation_dimensions": {
+    "domain": "help_text_formatting",
+    "mechanism": "hanging_indent_wrapping",
+    "module": "click.formatting.HelpFormatter"
+  },
+  "estimated_complexity": "medium",
+  "task_quality_warnings": [],
+  "generation_metadata": null
+}

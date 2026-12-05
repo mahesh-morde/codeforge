@@ -38,6 +38,12 @@ from codeforge.generation.patch_generator import (
     review_patch_structure,
 )
 from codeforge.generation.pipeline import run_generation_pipeline
+from codeforge.generation.factory import (
+    FactoryTaskResult,
+    FeatureFactorySummary,
+    run_feature_factory,
+    select_diverse_candidates,
+)
 from codeforge.generation.providers import (
     LLMProvider,
     MockProvider,
@@ -83,6 +89,10 @@ __all__ = [
     "validate_test_artifact",
     "write_generation_package",
     "run_generation_pipeline",
+    "FactoryTaskResult",
+    "FeatureFactorySummary",
+    "run_feature_factory",
+    "select_diverse_candidates",
     "GenerationError",
     "CandidateNotFoundError",
     "CandidateStaleError",

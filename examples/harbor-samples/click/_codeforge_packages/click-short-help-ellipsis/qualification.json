@@ -1,0 +1,182 @@
+{
+  "task_id": "click-short-help-ellipsis",
+  "package_path": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/_codeforge_packages/click-short-help-ellipsis",
+  "status": "qualified",
+  "qualification_policy_version": "1.0.0",
+  "evaluated_at": "2026-12-05T17:39:15.335505+00:00",
+  "gates": [
+    {
+      "gate_id": "Q1_PACKAGE_INTEGRITY",
+      "name": "Package Integrity & Structure",
+      "status": "passed",
+      "severity": "mandatory",
+      "reason": "Package structure is valid for task ID 'click-short-help-ellipsis'.",
+      "evidence_references": [
+        "package.json"
+      ],
+      "execution_provenance": {},
+      "diagnostic_message": null,
+      "timestamp": "2026-12-05T17:39:15.335831+00:00"
+    },
+    {
+      "gate_id": "Q2_TASK_SPECIFICATION",
+      "name": "Task Specification Completeness",
+      "status": "passed",
+      "severity": "mandatory",
+      "reason": "Specification is complete: 4 requirements, 4 criteria.",
+      "evidence_references": [
+        "package.json",
+        "task-spec.json"
+      ],
+      "execution_provenance": {},
+      "diagnostic_message": null,
+      "timestamp": "2026-12-05T17:39:15.336395+00:00"
+    },
+    {
+      "gate_id": "Q3_REFERENCE_PATCH",
+      "name": "Reference Patch Integrity",
+      "status": "passed",
+      "severity": "mandatory",
+      "reason": "Reference patch is valid unified diff (76 lines, SHA256: a81c30eb0628...).",
+      "evidence_references": [
+        "reference.patch"
+      ],
+      "execution_provenance": {},
+      "diagnostic_message": null,
+      "timestamp": "2026-12-05T17:39:15.336416+00:00"
+    },
+    {
+      "gate_id": "Q4_INDEPENDENT_FEATURE_TESTS",
+      "name": "Independent Feature Tests",
+      "status": "passed",
+      "severity": "mandatory",
+      "reason": "Discovered 2 syntactically valid test files (Digest: cfb6c06098f0...).",
+      "evidence_references": [
+        "test_click_short_help_ellipsis_regression.py",
+        "test_click_short_help_ellipsis_feature.py"
+      ],
+      "execution_provenance": {},
+      "diagnostic_message": null,
+      "timestamp": "2026-12-05T17:39:15.336474+00:00"
+    },
+    {
+      "gate_id": "Q5_BASELINE_VALIDATION",
+      "name": "Baseline Validation Evidence",
+      "status": "passed",
+      "severity": "mandatory",
+      "reason": "Baseline tests passed and feature test correctly failed against unmodified baseline.",
+      "evidence_references": [],
+      "execution_provenance": {},
+      "diagnostic_message": null,
+      "timestamp": "2026-12-05T17:39:15.336704+00:00"
+    },
+    {
+      "gate_id": "Q6_REFERENCE_VALIDATION",
+      "name": "Reference Solution Validation Evidence",
+      "status": "passed",
+      "severity": "mandatory",
+      "reason": "Reference patch applied cleanly; all feature and regression checks passed post-patch.",
+      "evidence_references": [],
+      "execution_provenance": {},
+      "diagnostic_message": null,
+      "timestamp": "2026-12-05T17:39:15.336726+00:00"
+    },
+    {
+      "gate_id": "Q7_SANDBOX_PROVENANCE",
+      "name": "Execution Provenance & Isolation Evidence",
+      "status": "passed",
+      "severity": "mandatory",
+      "reason": "Verified real differential execution inside isolated Git worktrees (local backend).",
+      "evidence_references": [],
+      "execution_provenance": {
+        "backend": "local",
+        "allow_local_exec": true
+      },
+      "diagnostic_message": null,
+      "timestamp": "2026-12-05T17:39:15.336748+00:00"
+    },
+    {
+      "gate_id": "Q8_ARTIFACT_COMPLETENESS",
+      "name": "Artifact Completeness",
+      "status": "passed",
+      "severity": "mandatory",
+      "reason": "All required artifacts (package manifest, patch, test directory, and validation evidence) are present.",
+      "evidence_references": [],
+      "execution_provenance": {},
+      "diagnostic_message": null,
+      "timestamp": "2026-12-05T17:39:15.336754+00:00"
+    },
+    {
+      "gate_id": "Q9_PROVENANCE",
+      "name": "Benchmark Provenance",
+      "status": "passed",
+      "severity": "mandatory",
+      "reason": "Provenance verified: revision=08b803cf32ceb2ae6a772c62d5da42757a897d44, task_id=click-short-help-ellipsis.",
+      "evidence_references": [],
+      "execution_provenance": {
+        "task_id": "click-short-help-ellipsis",
+        "starting_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "codeforge_version": "1.0.0",
+        "generator_provider": "cohere-reference-factory",
+        "generator_model": "command-a-03-2025",
+        "source_candidate_id": "OPP-COMPLEX-09322f",
+        "validation_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "package_sha256": "d58165bbce4d8baf3379019302f154a3863ff7f604e148a6cac4edc5a01f57f0",
+        "backend": "local"
+      },
+      "diagnostic_message": null,
+      "timestamp": "2026-12-05T17:39:15.336838+00:00"
+    }
+  ],
+  "gate_summary": {
+    "Q1_PACKAGE_INTEGRITY": "passed",
+    "Q2_TASK_SPECIFICATION": "passed",
+    "Q3_REFERENCE_PATCH": "passed",
+    "Q4_INDEPENDENT_FEATURE_TESTS": "passed",
+    "Q5_BASELINE_VALIDATION": "passed",
+    "Q6_REFERENCE_VALIDATION": "passed",
+    "Q7_SANDBOX_PROVENANCE": "passed",
+    "Q8_ARTIFACT_COMPLETENESS": "passed",
+    "Q9_PROVENANCE": "passed"
+  },
+  "evidence": {
+    "validation_report_present": true,
+    "validation_passed": true,
+    "backend": "local",
+    "sandbox_status": null,
+    "is_mock_execution": false,
+    "image": null,
+    "image_digest": null,
+    "workspace_digest": null,
+    "network_policy": null,
+    "timeout_seconds": null,
+    "memory_limit": null,
+    "cpu_limit": null,
+    "baseline_passed": true,
+    "feature_failed_on_baseline": true,
+    "reference_patch_applied": true,
+    "feature_passed_after_patch": true,
+    "regression_passed": true
+  },
+  "failure_reasons": [],
+  "advisories": [],
+  "provisional_reasons": [],
+  "artifact_hashes": {
+    "validation_report_sha256": "287e03329e5463dfa9f9cf27a073586da66359d98f9365b01653e55bbb2ac35e",
+    "package_manifest_sha256": "32345d524f005d29fbc552c73bcf7d08bb15e54f5c09c7caf12e6be8e6bda400",
+    "generation_package_sha256": "7affa40a1bdf0bce7633c39de326f8c7920a10796443df4e1bd0d8f41e865a6b",
+    "reference_patch_sha256": "a81c30eb0628ab6d24df8ccda9e37ca2f89cff6baeba2facd0b7d05311767735",
+    "feature_tests_sha256": "cfb6c06098f0a73f5936d9fef46d5a35efcf14b9330992cc8138e19d61f2c4b6"
+  },
+  "provenance": {
+    "task_id": "click-short-help-ellipsis",
+    "starting_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "codeforge_version": "1.0.0",
+    "generator_provider": "cohere-reference-factory",
+    "generator_model": "command-a-03-2025",
+    "source_candidate_id": "OPP-COMPLEX-09322f",
+    "validation_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "package_sha256": "d58165bbce4d8baf3379019302f154a3863ff7f604e148a6cac4edc5a01f57f0",
+    "backend": "local"
+  }
+}

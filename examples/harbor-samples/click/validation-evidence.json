@@ -1,0 +1,101 @@
+{
+  "repository": "https://github.com/pallets/click.git",
+  "base_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "dataset_path": "examples/harbor-samples/click/dataset/click-harbor-bench/1.0.0",
+  "dataset_valid": true,
+  "task_count": 5,
+  "diversity": {
+    "difficulty_entropy": 0.0,
+    "difficulty_hhi": 0.0,
+    "distinct_target_files": 5
+  },
+  "tasks": [
+    {
+      "task_id": "click-choice-aliases",
+      "target_file": "src/click/types.py",
+      "validation_passed": true,
+      "quality_score": 96.0,
+      "mutation_score": 1.0,
+      "killed_mutants": "3/3",
+      "qualification": "qualified",
+      "harbor_structure_valid": true,
+      "harbor_lint_passed": true
+    },
+    {
+      "task_id": "click-help-bullet-sections",
+      "target_file": "src/click/formatting.py",
+      "validation_passed": true,
+      "quality_score": 96.0,
+      "mutation_score": 1.0,
+      "killed_mutants": "3/3",
+      "qualification": "qualified",
+      "harbor_structure_valid": true,
+      "harbor_lint_passed": true
+    },
+    {
+      "task_id": "click-exception-hints",
+      "target_file": "src/click/exceptions.py",
+      "validation_passed": true,
+      "quality_score": 91.0,
+      "mutation_score": 1.0,
+      "killed_mutants": "3/3",
+      "qualification": "qualified",
+      "harbor_structure_valid": true,
+      "harbor_lint_passed": true
+    },
+    {
+      "task_id": "click-short-help-ellipsis",
+      "target_file": "src/click/utils.py",
+      "validation_passed": true,
+      "quality_score": 91.0,
+      "mutation_score": 1.0,
+      "killed_mutants": "3/3",
+      "qualification": "qualified",
+      "harbor_structure_valid": true,
+      "harbor_lint_passed": true
+    },
+    {
+      "task_id": "click-runner-result-helpers",
+      "target_file": "src/click/testing.py",
+      "validation_passed": true,
+      "quality_score": 93.0,
+      "mutation_score": 1.0,
+      "killed_mutants": "3/3",
+      "qualification": "qualified",
+      "harbor_structure_valid": true,
+      "harbor_lint_passed": true
+    }
+  ],
+  "harbor_lint": [
+    {
+      "task_id": "click-choice-aliases",
+      "structure_valid": true,
+      "lint_passed": true,
+      "lint_output": ""
+    },
+    {
+      "task_id": "click-help-bullet-sections",
+      "structure_valid": true,
+      "lint_passed": true,
+      "lint_output": ""
+    },
+    {
+      "task_id": "click-exception-hints",
+      "structure_valid": true,
+      "lint_passed": true,
+      "lint_output": ""
+    },
+    {
+      "task_id": "click-short-help-ellipsis",
+      "structure_valid": true,
+      "lint_passed": true,
+      "lint_output": ""
+    },
+    {
+      "task_id": "click-runner-result-helpers",
+      "structure_valid": true,
+      "lint_passed": true,
+      "lint_output": ""
+    }
+  ]
+}

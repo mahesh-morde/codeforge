@@ -1,0 +1,91 @@
+{
+  "task_id": "click-short-help-ellipsis",
+  "candidate_id": "OPP-COMPLEX-09322f",
+  "repository_name": "click",
+  "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "task_title": "Add format_short_help helper with custom ellipsis and multi-sentence options",
+  "task_slug": "click-short-help-ellipsis",
+  "task_category": "feature_development",
+  "difficulty": "easy",
+  "problem_statement": "Click's internal `_make_default_short_help` hardcodes `'...'` truncation and stops at the first period-delimited sentence. Extend `_make_default_short_help` and expose a public `format_short_help` helper in `click.utils` supporting configurable `ellipsis` and `first_sentence_only` parameters.",
+  "background_context": "Target module `src/click/utils.py` in pallets/click at commit 08b803cf32ceb2ae6a772c62d5da42757a897d44.",
+  "expected_behavior": "`format_short_help(help, max_length=45, ellipsis='...', first_sentence_only=True)` returns condensed help text truncated with `ellipsis`. If `max_length < len(ellipsis)`, it returns `ellipsis`. When `first_sentence_only=False`, sentences in the first paragraph remain joined before width shortening.",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "description": "Support `ellipsis: str = '...'` and `first_sentence_only: bool = True` parameters in `_make_default_short_help`.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-002",
+      "description": "Expose public `format_short_help` in `click.utils` delegating to `_make_default_short_help` without touching deprecated aliases.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-003",
+      "description": "Return `ellipsis` directly when `text` exceeds `max_length` and `max_length < len(ellipsis)`.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-004",
+      "description": "Include multiple sentences from paragraph 1 when `first_sentence_only=False`.",
+      "priority": "must",
+      "verification": "automated_test"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "description": "format_short_help('Long help description here', max_length=15, ellipsis='…') ends with '…' and has length <= 15.",
+      "testable": true
+    },
+    {
+      "id": "AC-002",
+      "description": "format_short_help('First sentence. Second sentence.', max_length=60, first_sentence_only=False) returns 'First sentence. Second sentence.'.",
+      "testable": true
+    },
+    {
+      "id": "AC-003",
+      "description": "format_short_help('Hello world', max_length=2, ellipsis='...') returns '...'.",
+      "testable": true
+    },
+    {
+      "id": "AC-004",
+      "description": "Default arguments match legacy `_make_default_short_help(help, max_length)` identically.",
+      "testable": true
+    }
+  ],
+  "constraints": [
+    "Keep `_make_default_short_help(help, max_length=45)` and deprecated `make_default_short_help` behavior backward compatible.",
+    "Do not split hyphenated words during shortening."
+  ],
+  "out_of_scope": [
+    "Multi-paragraph concatenation beyond first paragraph"
+  ],
+  "target_files": [
+    "src/click/utils.py"
+  ],
+  "target_symbols": [
+    "_make_default_short_help",
+    "format_short_help"
+  ],
+  "affected_components": [
+    "src/click/utils.py"
+  ],
+  "expected_test_framework": "pytest",
+  "expected_test_command": [
+    "pytest",
+    "-q"
+  ],
+  "variation_dimensions": {
+    "domain": "text_condensation",
+    "mechanism": "configurable_ellipsis_and_sentence_boundary",
+    "module": "click.utils.format_short_help"
+  },
+  "estimated_complexity": "easy",
+  "task_quality_warnings": [],
+  "generation_metadata": null
+}

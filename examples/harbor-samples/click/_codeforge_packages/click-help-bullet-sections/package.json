@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "task": {
+    "task_id": "click-help-bullet-sections",
+    "title": "Add write_bullets and write_kv_list helpers to HelpFormatter",
+    "difficulty": "medium",
+    "starting_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "problem_statement": "Click's HelpFormatter provides `write_text` and `write_dl`, but CLI plugins often need cleanly wrapped bulleted lists and aligned key-value summary sections inside `--help` output. Extend `HelpFormatter` with `write_bullets` and `write_kv_list` methods.",
+    "requirements": [
+      "Implement `HelpFormatter.write_bullets(self, items: cabc.Iterable[str], bullet: str = '- ') -> None`.",
+      "Preserve hanging indentation equal to `len(' ' * self.current_indent + bullet)` on wrapped bullet lines.",
+      "Implement `HelpFormatter.write_kv_list(self, pairs: cabc.Iterable[tuple[str, str]], sep: str = ': ') -> None`.",
+      "Skip empty iterables cleanly without raising errors."
+    ],
+    "acceptance_criteria": [
+      "write_bullets wraps a long bullet item within formatter width with aligned continuation lines.",
+      "write_bullets respects current_indent inside `formatter.section(...)`.",
+      "write_kv_list aligns keys with the separator and wraps long values cleanly.",
+      "Empty iterables leave formatter buffer unchanged."
+    ],
+    "constraints": [
+      "Reuse wrap_text and term_len helpers already in click.formatting.",
+      "Preserve existing HelpFormatter.write_dl and write_text signatures and outputs."
+    ],
+    "variation_dimensions": {
+      "domain": "help_text_formatting",
+      "mechanism": "hanging_indent_wrapping",
+      "module": "click.formatting.HelpFormatter"
+    }
+  },
+  "reference_patch": "reference.patch",
+  "tests_path": "tests",
+  "commands": [
+    {
+      "name": "baseline_suite",
+      "kind": "baseline",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_formatting.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "feature_suite",
+      "kind": "feature",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_help_bullet_sections_feature.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "regression_suite",
+      "kind": "regression",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_help_bullet_sections_regression.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    }
+  ]
+}

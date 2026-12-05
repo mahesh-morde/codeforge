@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "task": {
+    "task_id": "click-short-help-ellipsis",
+    "title": "Add format_short_help helper with custom ellipsis and multi-sentence options",
+    "difficulty": "easy",
+    "starting_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "problem_statement": "Click's internal `_make_default_short_help` hardcodes `'...'` truncation and stops at the first period-delimited sentence. Extend `_make_default_short_help` and expose a public `format_short_help` helper in `click.utils` supporting configurable `ellipsis` and `first_sentence_only` parameters.",
+    "requirements": [
+      "Support `ellipsis: str = '...'` and `first_sentence_only: bool = True` parameters in `_make_default_short_help`.",
+      "Expose public `format_short_help` in `click.utils` delegating to `_make_default_short_help` without touching deprecated aliases.",
+      "Return `ellipsis` directly when `text` exceeds `max_length` and `max_length < len(ellipsis)`.",
+      "Include multiple sentences from paragraph 1 when `first_sentence_only=False`."
+    ],
+    "acceptance_criteria": [
+      "format_short_help('Long help description here', max_length=15, ellipsis='…') ends with '…' and has length <= 15.",
+      "format_short_help('First sentence. Second sentence.', max_length=60, first_sentence_only=False) returns 'First sentence. Second sentence.'.",
+      "format_short_help('Hello world', max_length=2, ellipsis='...') returns '...'.",
+      "Default arguments match legacy `_make_default_short_help(help, max_length)` identically."
+    ],
+    "constraints": [
+      "Keep `_make_default_short_help(help, max_length=45)` and deprecated `make_default_short_help` behavior backward compatible.",
+      "Do not split hyphenated words during shortening."
+    ],
+    "variation_dimensions": {
+      "domain": "text_condensation",
+      "mechanism": "configurable_ellipsis_and_sentence_boundary",
+      "module": "click.utils.format_short_help"
+    }
+  },
+  "reference_patch": "reference.patch",
+  "tests_path": "tests",
+  "commands": [
+    {
+      "name": "baseline_suite",
+      "kind": "baseline",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_utils/test_make_default_short_help.py",
+        "tests/test_commands.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "feature_suite",
+      "kind": "feature",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_short_help_ellipsis_feature.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "regression_suite",
+      "kind": "regression",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_short_help_ellipsis_regression.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    }
+  ]
+}

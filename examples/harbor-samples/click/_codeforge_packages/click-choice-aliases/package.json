@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "task": {
+    "task_id": "click-choice-aliases",
+    "title": "Add canonical choice aliases support to click.Choice",
+    "difficulty": "medium",
+    "starting_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "problem_statement": "CLI options configured with click.Choice currently require users to supply an exact member from `choices` (modulo case sensitivity). Add an optional `aliases` mapping parameter to `click.Choice` so developers can register alternative input tokens (for example `{'yml': 'yaml', 'js': 'json'}`) that resolve transparently to a canonical entry in `choices`.",
+    "requirements": [
+      "Accept optional `aliases: cabc.Mapping[str, _ValueT_co] | None = None` in `Choice.__init__`.",
+      "Validate at initialization that every alias value exists in `self.choices`, raising `ValueError` otherwise.",
+      "Resolve normalized alias keys to canonical choice values inside `Choice.convert`, honoring `case_sensitive` and `ctx.token_normalize_func`.",
+      "Include serialized `aliases` metadata in `Choice.to_info_dict()` without altering `get_metavar` output."
+    ],
+    "acceptance_criteria": [
+      "Choice(['json', 'yaml'], aliases={'yml': 'yaml'}).convert('yml', None, None) returns 'yaml'.",
+      "With case_sensitive=False, Choice(['json', 'yaml'], case_sensitive=False, aliases={'YML': 'yaml'}).convert('yml', None, None) returns 'yaml'.",
+      "Constructing Choice(['json', 'yaml'], aliases={'bad': 'toml'}) raises ValueError.",
+      "Passing an unknown value still fails with click.BadParameter."
+    ],
+    "constraints": [
+      "Preserve existing positional/keyword defaults of Choice.__init__(choices, case_sensitive=True).",
+      "Do not alter get_metavar() output format for existing choices."
+    ],
+    "variation_dimensions": {
+      "domain": "parameter_type_normalization",
+      "mechanism": "alias_mapping_resolution",
+      "module": "click.types.Choice"
+    }
+  },
+  "reference_patch": "reference.patch",
+  "tests_path": "tests",
+  "commands": [
+    {
+      "name": "baseline_suite",
+      "kind": "baseline",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_types/test_Choice.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "feature_suite",
+      "kind": "feature",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_choice_aliases_feature.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "regression_suite",
+      "kind": "regression",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_choice_aliases_regression.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    }
+  ]
+}

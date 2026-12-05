@@ -1,0 +1,5 @@
+[
+  "tests/test_exceptions/test_FileError.py",
+  "tests/test_basic.py",
+  "/tests/test_click_exception_hints_regression.py::test_click_exception_regression_str_and_exit_code"
+]

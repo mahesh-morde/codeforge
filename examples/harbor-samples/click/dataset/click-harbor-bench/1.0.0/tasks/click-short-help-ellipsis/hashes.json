@@ -1,0 +1,7 @@
+{
+  "feature_tests_sha256": "cfb6c06098f0a73f5936d9fef46d5a35efcf14b9330992cc8138e19d61f2c4b6",
+  "generation_package_sha256": "7affa40a1bdf0bce7633c39de326f8c7920a10796443df4e1bd0d8f41e865a6b",
+  "package_manifest_sha256": "32345d524f005d29fbc552c73bcf7d08bb15e54f5c09c7caf12e6be8e6bda400",
+  "reference_patch_sha256": "a81c30eb0628ab6d24df8ccda9e37ca2f89cff6baeba2facd0b7d05311767735",
+  "validation_report_sha256": "287e03329e5463dfa9f9cf27a073586da66359d98f9365b01653e55bbb2ac35e"
+}

@@ -1,0 +1,4 @@
+[
+  "/tests/test_click_runner_result_helpers_feature.py::test_result_json_parsing_and_error",
+  "/tests/test_click_runner_result_helpers_feature.py::test_result_stdout_lines_and_assert_exit_code_failure"
+]

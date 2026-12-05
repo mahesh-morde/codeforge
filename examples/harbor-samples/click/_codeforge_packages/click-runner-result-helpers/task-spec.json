@@ -1,0 +1,83 @@
+{
+  "task_id": "click-runner-result-helpers",
+  "candidate_id": "OPP-COMPLEX-94be1b",
+  "repository_name": "click",
+  "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "task_title": "Add json(), stdout_lines(), and assert_exit_code() helpers to testing.Result",
+  "task_slug": "click-runner-result-helpers",
+  "task_category": "feature_development",
+  "difficulty": "medium",
+  "problem_statement": "CLI test suites using `CliRunner().invoke(...)` frequently parse JSON stdout payloads, normalize split output lines, and assert exit codes with rich error context. Extend `click.testing.Result` with `json()`, `stdout_lines()`, and `assert_exit_code()` helper methods.",
+  "background_context": "Target module `src/click/testing.py` in pallets/click at commit 08b803cf32ceb2ae6a772c62d5da42757a897d44.",
+  "expected_behavior": "`result.json()` parses `self.stdout` and raises ValueError with exit code and stdout preview on failure. `result.stdout_lines(strip=False, skip_empty=False)` returns lines from `self.stdout`. `result.assert_exit_code(expected=0)` verifies `self.exit_code == expected` or raises AssertionError containing stdout/stderr/exception details, returning `self` on match.",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "description": "Add `Result.json(self) -> t.Any` parsing `self.stdout` with `json.loads`.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-002",
+      "description": "Add `Result.stdout_lines(self, strip: bool = False, skip_empty: bool = False) -> list[str]`.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-003",
+      "description": "Add `Result.assert_exit_code(self, expected: int = 0) -> Result` raising AssertionError with output details on mismatch.",
+      "priority": "must",
+      "verification": "automated_test"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "description": "result.json() returns parsed dict/list for valid JSON stdout and raises ValueError on non-JSON output.",
+      "testable": true
+    },
+    {
+      "id": "AC-002",
+      "description": "result.stdout_lines(strip=True, skip_empty=True) trims whitespace and removes blank lines.",
+      "testable": true
+    },
+    {
+      "id": "AC-003",
+      "description": "result.assert_exit_code(0) returns self on exit code 0 and raises AssertionError on exit code 2.",
+      "testable": true
+    }
+  ],
+  "constraints": [
+    "Import stdlib json lazily or cleanly in click.testing without introducing external dependencies.",
+    "Preserve existing Result properties (.output, .stdout, .stderr) unchanged."
+  ],
+  "out_of_scope": [
+    "YAML or TOML parsing on Result",
+    "Modifying CliRunner.invoke return type"
+  ],
+  "target_files": [
+    "src/click/testing.py"
+  ],
+  "target_symbols": [
+    "Result",
+    "json",
+    "stdout_lines",
+    "assert_exit_code"
+  ],
+  "affected_components": [
+    "src/click/testing.py"
+  ],
+  "expected_test_framework": "pytest",
+  "expected_test_command": [
+    "pytest",
+    "-q"
+  ],
+  "variation_dimensions": {
+    "domain": "cli_test_ergonomics",
+    "mechanism": "structured_result_assertions",
+    "module": "click.testing.Result"
+  },
+  "estimated_complexity": "medium",
+  "task_quality_warnings": [],
+  "generation_metadata": null
+}

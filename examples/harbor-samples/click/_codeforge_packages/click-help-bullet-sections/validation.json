@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "task_id": "click-help-bullet-sections",
+  "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "package_sha256": "a18d35fec5388f6c9db2255d3c6330c3265d472fd34963d4e066127e4c50b546",
+  "overall_passed": true,
+  "backend": "local",
+  "patch_result": {
+    "applied": true,
+    "patch_path": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/_codeforge_packages/click-help-bullet-sections/reference.patch",
+    "message": "Patch applied cleanly",
+    "duration_seconds": 0.0
+  },
+  "baseline_worktree": "/private/var/folders/lm/ydgmwhrn1b52x35q5thqrf8m0000gn/T/codeforge-worktrees-3zmuuuck/baseline-a24d31d3cc",
+  "reference_worktree": "/private/var/folders/lm/ydgmwhrn1b52x35q5thqrf8m0000gn/T/codeforge-worktrees-3zmuuuck/reference-5631bc8731",
+  "results": [
+    {
+      "name": "baseline_suite",
+      "kind": "baseline",
+      "phase": "pre_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_formatting.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expected_outcome": "pass",
+      "actual_outcome": "pass",
+      "status": "passed",
+      "passed": true,
+      "gate_passed": true,
+      "duration_seconds": 0.391,
+      "stdout": "...............................................                          [100%]\n47 passed in 0.05s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    },
+    {
+      "name": "feature_suite",
+      "kind": "feature",
+      "phase": "pre_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_help_bullet_sections_feature.py"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 0,
+      "expected_outcome": "fail",
+      "actual_outcome": "fail",
+      "status": "failed",
+      "passed": false,
+      "gate_passed": true,
+      "duration_seconds": 0.281,
+      "stdout": "FFF                                                                      [100%]\n=================================== FAILURES ===================================\n____________ test_help_formatter_write_bullets_wrapping_and_indent _____________\n\n    def test_help_formatter_write_bullets_wrapping_and_indent():\n        fmt = click.HelpFormatter(width=40)\n        with fmt.section(\"Features\"):\n>           fmt.write_bullets([\n            ^^^^^^^^^^^^^^^^^\n                \"First concise item\",\n                \"Second item that is definitely long enough to wrap onto another line cleanly\",\n            ])\nE           AttributeError: 'HelpFormatter' object has no attribute 'write_bullets'\n\ntests/test_click_help_bullet_sections_feature.py:7: AttributeError\n_________________ test_help_formatter_write_kv_list_alignment __________________\n\n    def test_help_formatter_write_kv_list_alignment():\n        fmt = click.HelpFormatter(width=50)\n>       fmt.write_kv_list([(\"Repo\", \"click\"), (\"VersionTag\", \"8.5.1-verified\")])\n        ^^^^^^^^^^^^^^^^^\nE       AttributeError: 'HelpFormatter' object has no attribute 'write_kv_list'\n\ntests/test_click_help_bullet_sections_feature.py:21: AttributeError\n_______________________ test_help_formatter_empty_inputs _______________________\n\n    def test_help_formatter_empty_inputs():\n        fmt = click.HelpFormatter(width=50)\n>       fmt.write_bullets([])\n        ^^^^^^^^^^^^^^^^^\nE       AttributeError: 'HelpFormatter' object has no attribute 'write_bullets'\n\ntests/test_click_help_bullet_sections_feature.py:29: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_click_help_bullet_sections_feature.py::test_help_formatter_write_bullets_wrapping_and_indent\nFAILED tests/test_click_help_bullet_sections_feature.py::test_help_formatter_write_kv_list_alignment\nFAILED tests/test_click_help_bullet_sections_feature.py::test_help_formatter_empty_inputs\n3 failed in 0.03s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    },
+    {
+      "name": "baseline_suite",
+      "kind": "baseline",
+      "phase": "post_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_formatting.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expected_outcome": "pass",
+      "actual_outcome": "pass",
+      "status": "passed",
+      "passed": true,
+      "gate_passed": true,
+      "duration_seconds": 0.374,
+      "stdout": "...............................................                          [100%]\n47 passed in 0.06s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    },
+    {
+      "name": "feature_suite",
+      "kind": "feature",
+      "phase": "post_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_help_bullet_sections_feature.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expected_outcome": "pass",
+      "actual_outcome": "pass",
+      "status": "passed",
+      "passed": true,
+      "gate_passed": true,
+      "duration_seconds": 0.289,
+      "stdout": "...                                                                      [100%]\n3 passed in 0.01s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    },
+    {
+      "name": "regression_suite",
+      "kind": "regression",
+      "phase": "post_patch",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_help_bullet_sections_regression.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expected_outcome": "pass",
+      "actual_outcome": "pass",
+      "status": "passed",
+      "passed": true,
+      "gate_passed": true,
+      "duration_seconds": 0.253,
+      "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n",
+      "stderr": "",
+      "timed_out": false,
+      "error_message": null
+    }
+  ],
+  "gate_summary": {
+    "pre_patch_baseline_baseline_suite": true,
+    "pre_patch_feature_feature_suite": true,
+    "post_patch_baseline_baseline_suite": true,
+    "post_patch_feature_feature_suite": true,
+    "post_patch_regression_regression_suite": true
+  },
+  "limitations": [],
+  "failure_reasons": [],
+  "sandbox_metadata": {
+    "backend": "local",
+    "allow_local_exec": true
+  }
+}

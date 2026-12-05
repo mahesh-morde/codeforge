@@ -125,6 +125,13 @@ class LocalExecutionBackend(ExecutionBackend):
             )
 
         clean_env = self._build_clean_environment()
+        # Prioritize target worktree sources ahead of host site-packages
+        src_dir = cwd / "src"
+        py_entries = [str(src_dir), str(cwd)] if src_dir.is_dir() else [str(cwd)]
+        existing_pp = clean_env.get("PYTHONPATH")
+        if existing_pp:
+            py_entries.append(existing_pp)
+        clean_env["PYTHONPATH"] = os.pathsep.join(py_entries)
         started = time.monotonic()
 
         try:

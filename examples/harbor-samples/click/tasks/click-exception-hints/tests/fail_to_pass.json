@@ -1,0 +1,4 @@
+[
+  "/tests/test_click_exception_hints_feature.py::test_click_exception_hint_show_and_omit",
+  "/tests/test_click_exception_hints_feature.py::test_click_exception_to_dict_payload"
+]

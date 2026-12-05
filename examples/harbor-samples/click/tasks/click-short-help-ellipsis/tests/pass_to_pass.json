@@ -1,0 +1,5 @@
+[
+  "tests/test_utils/test_make_default_short_help.py",
+  "tests/test_commands.py",
+  "/tests/test_click_short_help_ellipsis_regression.py::test_short_help_regression_abbreviations"
+]

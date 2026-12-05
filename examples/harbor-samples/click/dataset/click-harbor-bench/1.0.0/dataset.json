@@ -1,0 +1,119 @@
+{
+  "dataset_id": "ds-click-harbor-bench-1.0.0",
+  "dataset_name": "click-harbor-bench",
+  "dataset_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "description": "CodeForge benchmark dataset: click-harbor-bench",
+  "created_at": "2026-12-05T17:39:19.275026+00:00",
+  "codeforge_version": "1.0.0",
+  "qualification_policy_version": "1.0.0",
+  "dataset_hash": "97989922b80667a402c7267b3a4fc8c3f5e2c815276e84136102aa2aea1d52d0",
+  "task_count": 5,
+  "qualified_count": 5,
+  "provisional_count": 0,
+  "rejected_count": 0,
+  "contains_provisional_tasks": false,
+  "task_ids": [
+    "click-choice-aliases",
+    "click-exception-hints",
+    "click-help-bullet-sections",
+    "click-runner-result-helpers",
+    "click-short-help-ellipsis"
+  ],
+  "tasks": [
+    {
+      "task_id": "click-choice-aliases",
+      "relative_path": "tasks/click-choice-aliases",
+      "qualification_status": "qualified",
+      "repository": "unknown",
+      "commit_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+      "difficulty": "medium",
+      "runtime": "python",
+      "language": "python",
+      "patch_sha256": "9c3098c401e28b57ed763878ed134a5f0eec5214d88adf856a4c2f76131a82df",
+      "tests_sha256": "6d04cc7f21bc20f49d43bc1b778616de309898826c6d8ae786ac235e1a7ead5b",
+      "package_sha256": "416f3cf667b44423ba40b7878e3e10e1d2e81d02f83ccef06bbb93a2876a3dd8",
+      "validation_passed": true,
+      "sandbox_backend": "local"
+    },
+    {
+      "task_id": "click-exception-hints",
+      "relative_path": "tasks/click-exception-hints",
+      "qualification_status": "qualified",
+      "repository": "unknown",
+      "commit_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+      "difficulty": "easy",
+      "runtime": "python",
+      "language": "python",
+      "patch_sha256": "0491b0d60defeafc0366c47b968b1557d30f241c206ef8c01049ac96c71c2340",
+      "tests_sha256": "ed3547384cd81e33cf7d3bf59601fef1b476b7f3b0d9b878d624c2ce1fcc0b3c",
+      "package_sha256": "a6c21cf92b18f0c94c0252e993897fdf700d36ca32b19259803df67b0bbd7388",
+      "validation_passed": true,
+      "sandbox_backend": "local"
+    },
+    {
+      "task_id": "click-help-bullet-sections",
+      "relative_path": "tasks/click-help-bullet-sections",
+      "qualification_status": "qualified",
+      "repository": "unknown",
+      "commit_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+      "difficulty": "medium",
+      "runtime": "python",
+      "language": "python",
+      "patch_sha256": "7b82155669efadc5bee42a8f4fb94253b26c7de9e7c18a34f4b32ef27ec33e9f",
+      "tests_sha256": "32d731e1b6195a731c372b221dd3544b1c9add8f0fc281ceb5051a929182f71f",
+      "package_sha256": "c5775f378a2376d40b6cd54d2de2ab35c95b230eaffc0692d8f3627910a8b3fa",
+      "validation_passed": true,
+      "sandbox_backend": "local"
+    },
+    {
+      "task_id": "click-runner-result-helpers",
+      "relative_path": "tasks/click-runner-result-helpers",
+      "qualification_status": "qualified",
+      "repository": "unknown",
+      "commit_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+      "difficulty": "medium",
+      "runtime": "python",
+      "language": "python",
+      "patch_sha256": "6ed0cb35c773f4f78cdf238cec8d3c4d5c0e42ab50d7fe22e32634fefb0dbad9",
+      "tests_sha256": "34e6692e27b02e4fb404999384c123e6f518ca33f82f57ee9c9451253e667a23",
+      "package_sha256": "dca71a825f9f0112b27764c1dfb9147454c713e2b5c65fb63c839935baad69c1",
+      "validation_passed": true,
+      "sandbox_backend": "local"
+    },
+    {
+      "task_id": "click-short-help-ellipsis",
+      "relative_path": "tasks/click-short-help-ellipsis",
+      "qualification_status": "qualified",
+      "repository": "unknown",
+      "commit_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+      "difficulty": "easy",
+      "runtime": "python",
+      "language": "python",
+      "patch_sha256": "a81c30eb0628ab6d24df8ccda9e37ca2f89cff6baeba2facd0b7d05311767735",
+      "tests_sha256": "cfb6c06098f0a73f5936d9fef46d5a35efcf14b9330992cc8138e19d61f2c4b6",
+      "package_sha256": "32345d524f005d29fbc552c73bcf7d08bb15e54f5c09c7caf12e6be8e6bda400",
+      "validation_passed": true,
+      "sandbox_backend": "local"
+    }
+  ],
+  "repositories": [
+    "unknown"
+  ],
+  "runtimes": [
+    "python"
+  ],
+  "build_config": {
+    "dataset_name": "click-harbor-bench",
+    "dataset_version": "1.0.0",
+    "description": "",
+    "input_directory": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/_codeforge_packages",
+    "qualification_directory": null,
+    "output_directory": "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/examples/harbor-samples/click/dataset",
+    "include_provisional": true,
+    "allow_development_override": false,
+    "max_tasks": null,
+    "task_id_filter": null,
+    "dry_run": false
+  }
+}

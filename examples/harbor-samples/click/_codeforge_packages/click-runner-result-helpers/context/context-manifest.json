@@ -1,0 +1,8 @@
+{
+  "files_selected": [
+    "src/click/testing.py",
+    "tests/test_testing.py",
+    "examples/aliases/pyproject.toml",
+    "README.md"
+  ]
+}

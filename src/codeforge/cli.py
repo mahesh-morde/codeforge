@@ -908,11 +908,12 @@ def dataset_inspect(
 @dataset_app.command("export")
 def dataset_export(
     dataset_path: Path = typer.Argument(..., exists=True, file_okay=False, help="Path to assembled dataset directory"),
-    format: str = typer.Option("canonical-jsonl", "--format", "-f", help="Export format: 'canonical-jsonl' or 'swebench-inspired'"),
-    out: Path = typer.Option(None, "--out", "-o", help="Target output file path"),
+    format: str = typer.Option("canonical-jsonl", "--format", "-f", help="Export format: 'canonical-jsonl', 'swebench-inspired', or 'harbor'"),
+    out: Path = typer.Option(None, "--out", "-o", help="Target output file or Harbor directory path"),
+    repo_url: str = typer.Option(None, "--repo-url", help="Optional public Git URL for Harbor Dockerfile clone"),
 ):
     """
-    Exports dataset to canonical JSONL or SWE-bench-inspired interchange format.
+    Exports dataset to canonical JSONL, SWE-bench-inspired JSONL, or Harbor v0.25.x containerized task packages.
     """
     exporter = DatasetExporter(dataset_path)
     fmt = format.lower()
@@ -925,8 +926,31 @@ def dataset_export(
         target_out = out or (dataset_path / "exports" / "swebench-inspired.jsonl")
         exported = exporter.export_swebench_inspired(target_out)
         print(f"[green]Successfully exported SWE-bench-inspired format to:[/green] {exported}")
+    elif fmt in ("harbor", "harbor-0.25"):
+        from codeforge.harbor import HarborExportConfig, export_task_to_harbor, validate_harbor_task_dir
+
+        target_root = out or (dataset_path / "exports" / "harbor")
+        target_root.mkdir(parents=True, exist_ok=True)
+        exported_count = 0
+        for rec in exporter.manifest.tasks:
+            src_task_dir = exporter.dataset_dir / rec.relative_path
+            dest_task_dir = target_root / rec.task_id
+            export_task_to_harbor(
+                src_task_dir,
+                dest_task_dir,
+                config=HarborExportConfig(
+                    repository_url=repo_url or rec.repository,
+                    repository_slug=rec.repository,
+                    base_commit=rec.commit_sha,
+                    language=rec.language if rec.language in ("python", "typescript", "cpp") else "python",
+                ),
+            )
+            summary = validate_harbor_task_dir(dest_task_dir)
+            if summary.is_valid_structure:
+                exported_count += 1
+        print(f"[green]Successfully exported {exported_count}/{len(exporter.manifest.tasks)} Harbor v0.25.x tasks to:[/green] {target_root}")
     else:
-        print(f"[bold red]Unsupported export format: '{format}'. Choose 'canonical-jsonl' or 'swebench-inspired'.[/bold red]")
+        print(f"[bold red]Unsupported export format: '{format}'. Choose 'canonical-jsonl', 'swebench-inspired', or 'harbor'.[/bold red]")
         raise typer.Exit(code=1)
 
 
@@ -1791,6 +1815,83 @@ def evaluate_compare(
         print(f"[bold green]Improved Tasks (Failed in A, Passed in B):[/bold green] {', '.join(diff['improved_tasks'])}")
     if diff["regressed_tasks"]:
         print(f"[bold red]Regressed Tasks (Passed in A, Failed in B):[/bold red] {', '.join(diff['regressed_tasks'])}")
+
+
+@app.command("harbor-export")
+def harbor_export(
+    task_dir: Path = typer.Argument(..., exists=True, file_okay=False, help="CodeForge task directory to export"),
+    out: Path = typer.Option(None, "--out", "-o", help="Destination Harbor task directory"),
+    repo_url: str = typer.Option(None, "--repo-url", help="Public repository URL (e.g. https://github.com/pallets/click.git)"),
+    base_commit: str = typer.Option(None, "--base-commit", help="40-character base commit SHA override"),
+    org: str = typer.Option("codeforge", "--org", help="Harbor package org prefix"),
+    verifier_mode: str = typer.Option("separate", "--verifier-mode", help="Harbor verifier mode: 'separate' or 'shared'"),
+    lint: bool = typer.Option(True, "--lint/--no-lint", help="Validate Harbor v0.25.x layout and run harbor lint if available"),
+):
+    """Exports a CodeForge task package into Harbor v0.25.x containerized task structure."""
+    from codeforge.harbor import HarborExportConfig, export_task_to_harbor, run_harbor_cli_lint, validate_harbor_task_dir
+
+    dest = out or (task_dir.parent / f"{task_dir.name}-harbor")
+    written = export_task_to_harbor(
+        task_dir,
+        dest,
+        config=HarborExportConfig(
+            org=org,
+            repository_url=repo_url,
+            base_commit=base_commit,
+            verifier_mode="shared" if verifier_mode == "shared" else "separate",
+        ),
+    )
+    print(f"[green]Exported Harbor v0.25.x task package to:[/green] {written}")
+
+    if lint:
+        summary = validate_harbor_task_dir(written)
+        if not summary.is_valid_structure:
+            for issue in summary.issues:
+                print(f"[red]- [{issue.rule}] {issue.message}[/red]")
+            raise typer.Exit(code=1)
+        cli_lint = run_harbor_cli_lint(written)
+        if cli_lint.get("available"):
+            if cli_lint.get("passed"):
+                print("[bold green]harbor lint passed with zero findings.[/bold green]")
+            else:
+                print(f"[bold red]harbor lint failed:[/bold red]\n{cli_lint.get('output')}")
+                raise typer.Exit(code=1)
+
+
+@app.command("factory")
+def factory_command(
+    repo: Path = typer.Argument(..., exists=True, file_okay=False, help="Target clean Git repository"),
+    count: int = typer.Option(5, "--count", "-n", min=1, max=20, help="Number of substantively diverse feature tasks to generate"),
+    out: Path = typer.Option(None, "--out", "-o", help="Output root directory for generated tasks and Harbor exports"),
+    provider: str = typer.Option("mock", "--provider", "-p", help="LLM provider ('cohere', 'openai-compatible', or 'mock')"),
+    model: str = typer.Option(None, "--model", "-m", help="Optional LLM model override"),
+    repo_url: str = typer.Option(None, "--repo-url", help="Public repository Git URL recorded in Harbor Dockerfile/task.toml"),
+    harbor: bool = typer.Option(True, "--harbor/--no-harbor", help="Also emit Harbor v0.25.x task packages"),
+    validate: bool = typer.Option(False, "--validate", help="Run isolated Git worktree differential validation on generated tasks"),
+    allow_local_exec: bool = typer.Option(False, "--allow-local-exec", help="Allow running local pytest validation in Git worktrees"),
+    allow_dirty: bool = typer.Option(False, "--allow-dirty", help="Allow running on a repository with uncommitted changes"),
+):
+    """Generates N substantively varied feature-development tasks + Harbor v0.25.x packages from one clean commit."""
+    from codeforge.generation import run_feature_factory
+
+    dest = out or (Path("output") / "factory" / repo.name)
+    summary = run_feature_factory(
+        repo_path=repo,
+        output_dir=dest,
+        count=count,
+        provider_name=provider,
+        model=model,
+        repository_url=repo_url,
+        export_harbor=harbor,
+        validate=validate,
+        allow_local_exec=allow_local_exec,
+        allow_dirty=allow_dirty,
+    )
+    print(
+        f"[bold green]Factory generated {summary.generated_count}/{summary.requested_count} feature tasks "
+        f"across {len(summary.distinct_categories)} categories and {len(summary.distinct_target_files)} target modules[/bold green]"
+    )
+    print(f"Base commit: {summary.base_commit} | Report: {dest / 'factory-report.md'}")
 
 
 @app.command("ui")

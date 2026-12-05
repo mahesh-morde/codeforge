@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "task": {
+    "task_id": "click-exception-hints",
+    "title": "Add optional hint rendering and to_dict serialization to ClickException",
+    "difficulty": "easy",
+    "starting_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "problem_statement": "CLI applications raising ClickException often want to present an optional remediation hint alongside the primary error message and serialize structured exception details for telemetry or JSON error modes. Extend `ClickException` with optional `hint` support and a `to_dict()` helper.",
+    "requirements": [
+      "Accept optional `hint: str | None = None` in `ClickException.__init__` and store `self.hint`.",
+      "Print `Hint: {hint}` in `ClickException.show()` when `self.hint` is non-empty, leaving output identical when omitted.",
+      "Add `ClickException.to_dict(self) -> dict[str, t.Any]` returning type, exit_code, message, and hint."
+    ],
+    "acceptance_criteria": [
+      "ClickException('Failed', hint='Check API key').show(buf) outputs both Error and Hint lines.",
+      "ClickException('Failed').show(buf) outputs only 'Error: Failed\\n' with no Hint line.",
+      "ClickException('Boom', hint='Retry').to_dict() returns {'type': 'ClickException', 'exit_code': 1, 'message': 'Boom', 'hint': 'Retry'}."
+    ],
+    "constraints": [
+      "Subclasses calling super().__init__(message) without `hint` must continue working unchanged.",
+      "Do not alter ClickException.exit_code default or __str__ output."
+    ],
+    "variation_dimensions": {
+      "domain": "exception_diagnostics",
+      "mechanism": "structured_error_payload",
+      "module": "click.exceptions.ClickException"
+    }
+  },
+  "reference_patch": "reference.patch",
+  "tests_path": "tests",
+  "commands": [
+    {
+      "name": "baseline_suite",
+      "kind": "baseline",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_exceptions/test_FileError.py",
+        "tests/test_basic.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "feature_suite",
+      "kind": "feature",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_exception_hints_feature.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "regression_suite",
+      "kind": "regression",
+      "argv": [
+        "/Users/maheshmorde/Applications/Full_Stack/My Project/codeforge/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_click_exception_hints_regression.py"
+      ],
+      "timeout_seconds": 30,
+      "expected_exit_code": 0
+    }
+  ]
+}

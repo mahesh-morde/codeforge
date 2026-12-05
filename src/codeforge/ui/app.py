@@ -79,8 +79,28 @@ class DeleteArtifactRequest(BaseModel):
     path: str = Field(..., min_length=1)
 
 
+class HarborExportRequest(BaseModel):
+    task_path: str = Field(..., min_length=1)
+    out_dir: str | None = None
+    repo_url: str | None = None
+    base_commit: str | None = None
+
+
+class FactoryRequest(BaseModel):
+    repo_path: str = Field(..., min_length=1)
+    count: int = Field(default=5, ge=1, le=10)
+    provider: str = Field(default="mock")
+    model: str | None = None
+    api_key: str | None = None
+    repo_url: str | None = None
+    validate_tasks: bool = False
+    allow_local_exec: bool = False
+    out_dir: str | None = None
+
+
 ALLOWED_TERMINAL_COMMANDS = {
     "codeforge",
+    "harbor",
     "python",
     "python3",
     "pytest",
@@ -352,6 +372,74 @@ def create_app(workspace_root: Path | None = None) -> FastAPI:
             }
 
         return jobs.submit_job("generate", cmd, extra_env=extra_env).model_dump(mode="json")
+
+    @app.post("/api/actions/harbor-export")
+    def action_harbor_export(req: HarborExportRequest):
+        try:
+            task_dir = discovery.resolve_safe_path(req.task_path, must_exist=True)
+            out_raw = (req.out_dir or "").strip() or f"output/harbor/{task_dir.name}"
+            out_dir = discovery.resolve_safe_path(out_raw, must_exist=False)
+        except ValueError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+        cmd = jobs._codeforge_cmd() + [
+            "harbor-export",
+            str(task_dir),
+            "--out",
+            str(out_dir),
+        ]
+        if req.repo_url and req.repo_url.strip():
+            safe_url = validate_public_git_url(req.repo_url.strip())
+            cmd.extend(["--repo-url", safe_url])
+        if req.base_commit and req.base_commit.strip():
+            cleaned_sha = _validate_slug(req.base_commit.strip(), "base_commit")
+            cmd.extend(["--base-commit", cleaned_sha])
+        return jobs.submit_job("harbor-export", cmd).model_dump(mode="json")
+
+    @app.post("/api/actions/factory")
+    def action_factory(req: FactoryRequest):
+        if req.provider not in ("mock", "cohere", "openai-compatible"):
+            raise HTTPException(
+                status_code=400,
+                detail="Provider must be 'mock', 'cohere', or 'openai-compatible'.",
+            )
+        try:
+            repo = discovery.resolve_safe_path(req.repo_path, must_exist=True)
+            out_raw = (req.out_dir or "").strip() or f"output/factory/{repo.name}"
+            out_dir = discovery.resolve_safe_path(out_raw, must_exist=False)
+        except ValueError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+        cmd = jobs._codeforge_cmd() + [
+            "factory",
+            str(repo),
+            "--count",
+            str(req.count),
+            "--out",
+            str(out_dir),
+            "--provider",
+            req.provider,
+            "--harbor",
+        ]
+        if req.model and req.model.strip():
+            cmd.extend(["--model", _validate_slug(req.model.strip(), "model")])
+        if req.repo_url and req.repo_url.strip():
+            cmd.extend(["--repo-url", validate_public_git_url(req.repo_url.strip())])
+        if req.validate_tasks and req.allow_local_exec:
+            cmd.extend(["--validate", "--allow-local-exec"])
+
+        extra_env: dict[str, str] | None = None
+        if req.api_key and req.api_key.strip():
+            key_val = req.api_key.strip()
+            extra_env = {
+                "COHERE_API_KEY": key_val,
+                "CODEFORGE_LLM_API_KEY": key_val,
+            }
+        return jobs.submit_job("factory", cmd, extra_env=extra_env).model_dump(mode="json")
 
     @app.post("/api/actions/validate")
     def action_validate(req: ValidateRequest):

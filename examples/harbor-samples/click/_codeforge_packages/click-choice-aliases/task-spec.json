@@ -1,0 +1,93 @@
+{
+  "task_id": "click-choice-aliases",
+  "candidate_id": "OPP-COMPLEX-0b1dcb",
+  "repository_name": "click",
+  "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "task_title": "Add canonical choice aliases support to click.Choice",
+  "task_slug": "click-choice-aliases",
+  "task_category": "feature_development",
+  "difficulty": "medium",
+  "problem_statement": "CLI options configured with click.Choice currently require users to supply an exact member from `choices` (modulo case sensitivity). Add an optional `aliases` mapping parameter to `click.Choice` so developers can register alternative input tokens (for example `{'yml': 'yaml', 'js': 'json'}`) that resolve transparently to a canonical entry in `choices`.",
+  "background_context": "Target module `src/click/types.py` in pallets/click at commit 08b803cf32ceb2ae6a772c62d5da42757a897d44.",
+  "expected_behavior": "Passing an alias returns the canonical target choice value. If `case_sensitive=False`, alias matching and `ctx.token_normalize_func` apply to alias keys just like primary choices. Invalid alias targets (values not in `choices`) raise ValueError during Choice initialization.",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "description": "Accept optional `aliases: cabc.Mapping[str, _ValueT_co] | None = None` in `Choice.__init__`.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-002",
+      "description": "Validate at initialization that every alias value exists in `self.choices`, raising `ValueError` otherwise.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-003",
+      "description": "Resolve normalized alias keys to canonical choice values inside `Choice.convert`, honoring `case_sensitive` and `ctx.token_normalize_func`.",
+      "priority": "must",
+      "verification": "automated_test"
+    },
+    {
+      "id": "REQ-004",
+      "description": "Include serialized `aliases` metadata in `Choice.to_info_dict()` without altering `get_metavar` output.",
+      "priority": "should",
+      "verification": "automated_test"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "description": "Choice(['json', 'yaml'], aliases={'yml': 'yaml'}).convert('yml', None, None) returns 'yaml'.",
+      "testable": true
+    },
+    {
+      "id": "AC-002",
+      "description": "With case_sensitive=False, Choice(['json', 'yaml'], case_sensitive=False, aliases={'YML': 'yaml'}).convert('yml', None, None) returns 'yaml'.",
+      "testable": true
+    },
+    {
+      "id": "AC-003",
+      "description": "Constructing Choice(['json', 'yaml'], aliases={'bad': 'toml'}) raises ValueError.",
+      "testable": true
+    },
+    {
+      "id": "AC-004",
+      "description": "Passing an unknown value still fails with click.BadParameter.",
+      "testable": true
+    }
+  ],
+  "constraints": [
+    "Preserve existing positional/keyword defaults of Choice.__init__(choices, case_sensitive=True).",
+    "Do not alter get_metavar() output format for existing choices."
+  ],
+  "out_of_scope": [
+    "Shell completion alias expansion",
+    "Fuzzy typo suggestions"
+  ],
+  "target_files": [
+    "src/click/types.py"
+  ],
+  "target_symbols": [
+    "Choice",
+    "convert",
+    "normalize_choice"
+  ],
+  "affected_components": [
+    "src/click/types.py"
+  ],
+  "expected_test_framework": "pytest",
+  "expected_test_command": [
+    "pytest",
+    "-q"
+  ],
+  "variation_dimensions": {
+    "domain": "parameter_type_normalization",
+    "mechanism": "alias_mapping_resolution",
+    "module": "click.types.Choice"
+  },
+  "estimated_complexity": "medium",
+  "task_quality_warnings": [],
+  "generation_metadata": null
+}

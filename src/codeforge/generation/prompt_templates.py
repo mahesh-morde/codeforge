@@ -38,7 +38,7 @@ TASK REQUIREMENTS:
 7. Assign realistic difficulty (easy, medium, hard, expert) with rationale.
 8. Set target_files ONLY to existing source file paths from [{target_files}]. Do NOT include test file paths or files that do not exist yet on disk.
 9. Set task_id="{task_id}", candidate_id="{candidate_id}", repository_name="{repository_name}", repository_revision="{commit_sha}".
-10. Every task MUST specify missing or new behavior not yet implemented in [{target_files}] (e.g., new validation, error handling, edge-case fix, or feature extension) so tests verifying the acceptance criteria FAIL on the unmodified repository before any patch is applied. Never define a task whose acceptance criteria already pass on the current code.
+10. Every task MUST specify a genuine NEW FEATURE or substantive behavior extension not yet implemented upstream in [{target_files}] (pure bug-fix tasks are out of scope) so tests verifying the acceptance criteria FAIL on the unmodified repository before any patch is applied. Never define a task whose acceptance criteria already pass on the current code.
 
 Output MUST conform strictly to the TaskSpec schema.
 """

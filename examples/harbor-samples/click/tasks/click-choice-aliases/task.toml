@@ -1,0 +1,42 @@
+schema_version = "1.4"
+artifacts = ["/app"]
+
+[task]
+name = "codeforge/click-choice-aliases"
+version = "1.0.0"
+description = "Add canonical choice aliases support to click.Choice"
+authors = [{ name = "CodeForge Task Factory" }]
+keywords = ["coding-task-factory", "click", "feature_development", "medium"]
+
+[metadata]
+base_commit = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+repository = "https://github.com/pallets/click.git"
+repository_name = "click"
+language = "python"
+category = "feature_development"
+difficulty = "medium"
+license = "BSD-3-Clause"
+task_id = "click-choice-aliases"
+candidate_id = "OPP-COMPLEX-0b1dcb"
+source_manifest_hash = "667770f0c260f2dfcf91207a849b4dded73394ab96035e928f094f36820aa95c"
+package_sha256 = "9e8a5af5bea3fafb3b5a9f60356f0eb662017701a0b147184f523911454ecf8f"
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

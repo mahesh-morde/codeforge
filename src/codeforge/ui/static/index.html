@@ -936,7 +936,13 @@
           <div class="form-grid">
             <div class="field" style="grid-column: 1 / -1;">
               <label>Public Repository URL (HTTPS)</label>
-              <input type="text" id="clone-url" placeholder="https://github.com/owner/repo.git" />
+              <input type="text" id="clone-url" placeholder="https://github.com/pallets/click.git" />
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; align-items:center;">
+                <span style="font-size:11px; color:var(--text-muted);">Compulsory Challenge 01 Repos:</span>
+                <button type="button" class="sm" onclick="document.getElementById('clone-url').value='https://github.com/pallets/click.git'">pallets/click</button>
+                <button type="button" class="sm" onclick="document.getElementById('clone-url').value='https://github.com/colinhacks/zod.git'">colinhacks/zod</button>
+                <button type="button" class="sm" onclick="document.getElementById('clone-url').value='https://github.com/open-source-parsers/jsoncpp.git'">open-source-parsers/jsoncpp</button>
+              </div>
             </div>
             <div class="field">
               <label>Branch / Tag (optional)</label>
@@ -1029,8 +1035,9 @@
             <label>API Key (in-memory only, optional)</label>
             <input type="password" id="gen-api-key" placeholder="Uses $COHERE_API_KEY if blank" />
           </div>
-          <div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="primary" onclick="submitGenerate()">✨ Generate Task</button>
+            <button class="success" onclick="submitFactoryRun()" title="Generates 5 substantively distinct feature tasks + Harbor v0.25.x exports from one clean commit">🏭 Run 5-Task Factory (Harbor)</button>
           </div>
         </div>
         <details class="adv-box">
@@ -2187,6 +2194,7 @@
             </div>
             <div class="actions-row">
               <button class="sm success" onclick="submitTaskAction('/api/actions/verify-task', '${esc(d.path)}', true)" title="Runs Validate -> Quality Assess -> AST Mutate -> Qualify Q1–Q9 automatically">▶ Run Complete Verification</button>
+              <button class="sm primary" onclick="exportTaskToHarbor('${esc(d.path)}')" title="Export as Harbor v0.25.x containerized task (task.toml, instruction.md, Dockerfile, solve.sh, test.sh)">Export Harbor v0.25.x</button>
               <button class="sm" onclick="submitTaskAction('/api/actions/validate', '${esc(d.path)}', true)">Validate</button>
               <button class="sm" onclick="submitTaskAction('/api/actions/quality-assess', '${esc(d.path)}')">Quality</button>
               <button class="sm" onclick="submitTaskAction('/api/actions/quality-mutate', '${esc(d.path)}')">Mutate</button>
@@ -2876,6 +2884,31 @@
         model: model || null,
         api_key: apiKey || null,
         output_dir: document.getElementById("gen-out").value,
+      });
+    }
+
+    function submitFactoryRun() {
+      const repoSel = document.getElementById("gen-repo-select");
+      const repoInp = document.getElementById("gen-repo");
+      const model = document.getElementById("gen-model").value.trim();
+      const apiKey = document.getElementById("gen-api-key").value.trim();
+      const repoPath = (repoInp?.value?.trim()) || (repoSel?.value) || "examples/phase-7-demo/sample_repo";
+      const allowLocal = document.getElementById("global-local-exec").checked;
+
+      runAction("/api/actions/factory", {
+        repo_path: repoPath,
+        count: 5,
+        provider: document.getElementById("gen-provider").value,
+        model: model || null,
+        api_key: apiKey || null,
+        validate_tasks: allowLocal,
+        allow_local_exec: allowLocal,
+      });
+    }
+
+    function exportTaskToHarbor(taskPath) {
+      runAction("/api/actions/harbor-export", {
+        task_path: taskPath,
       });
     }
 

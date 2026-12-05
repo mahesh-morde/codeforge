@@ -1,0 +1,6 @@
+[
+  "/tests/test_click_choice_aliases_feature.py::test_choice_aliases_basic_resolution",
+  "/tests/test_click_choice_aliases_feature.py::test_choice_aliases_case_insensitive",
+  "/tests/test_click_choice_aliases_feature.py::test_choice_aliases_invalid_target_raises_value_error",
+  "/tests/test_click_choice_aliases_feature.py::test_choice_aliases_rejects_unmapped_input"
+]

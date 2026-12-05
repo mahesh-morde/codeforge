@@ -1,0 +1,199 @@
+{
+  "package_schema_version": "1.0",
+  "task_id": "click-exception-hints",
+  "candidate_id": "OPP-COMPLEX-aa144f",
+  "repository_name": "click",
+  "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "repository_manifest_hash": "667770f0c260f2dfcf91207a849b4dded73394ab96035e928f094f36820aa95c",
+  "task_spec": {
+    "task_id": "click-exception-hints",
+    "candidate_id": "OPP-COMPLEX-aa144f",
+    "repository_name": "click",
+    "repository_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "task_title": "Add optional hint rendering and to_dict serialization to ClickException",
+    "task_slug": "click-exception-hints",
+    "task_category": "feature_development",
+    "difficulty": "easy",
+    "problem_statement": "CLI applications raising ClickException often want to present an optional remediation hint alongside the primary error message and serialize structured exception details for telemetry or JSON error modes. Extend `ClickException` with optional `hint` support and a `to_dict()` helper.",
+    "background_context": "Target module `src/click/exceptions.py` in pallets/click at commit 08b803cf32ceb2ae6a772c62d5da42757a897d44.",
+    "expected_behavior": "`ClickException(message, hint='...')` stores `self.hint`. Calling `show()` outputs `Error: <message>` as before and writes a second `Hint: <hint>` line only when `hint` is provided. `to_dict()` returns `{'type': ..., 'exit_code': ..., 'message': ..., 'hint': ...}`.",
+    "requirements": [
+      {
+        "id": "REQ-001",
+        "description": "Accept optional `hint: str | None = None` in `ClickException.__init__` and store `self.hint`.",
+        "priority": "must",
+        "verification": "automated_test"
+      },
+      {
+        "id": "REQ-002",
+        "description": "Print `Hint: {hint}` in `ClickException.show()` when `self.hint` is non-empty, leaving output identical when omitted.",
+        "priority": "must",
+        "verification": "automated_test"
+      },
+      {
+        "id": "REQ-003",
+        "description": "Add `ClickException.to_dict(self) -> dict[str, t.Any]` returning type, exit_code, message, and hint.",
+        "priority": "must",
+        "verification": "automated_test"
+      }
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "AC-001",
+        "description": "ClickException('Failed', hint='Check API key').show(buf) outputs both Error and Hint lines.",
+        "testable": true
+      },
+      {
+        "id": "AC-002",
+        "description": "ClickException('Failed').show(buf) outputs only 'Error: Failed\\n' with no Hint line.",
+        "testable": true
+      },
+      {
+        "id": "AC-003",
+        "description": "ClickException('Boom', hint='Retry').to_dict() returns {'type': 'ClickException', 'exit_code': 1, 'message': 'Boom', 'hint': 'Retry'}.",
+        "testable": true
+      }
+    ],
+    "constraints": [
+      "Subclasses calling super().__init__(message) without `hint` must continue working unchanged.",
+      "Do not alter ClickException.exit_code default or __str__ output."
+    ],
+    "out_of_scope": [
+      "Automatic localization of custom hints",
+      "Changing UsageError help hint formatting"
+    ],
+    "target_files": [
+      "src/click/exceptions.py"
+    ],
+    "target_symbols": [
+      "ClickException",
+      "__init__",
+      "show",
+      "to_dict"
+    ],
+    "affected_components": [
+      "src/click/exceptions.py"
+    ],
+    "expected_test_framework": "pytest",
+    "expected_test_command": [
+      "pytest",
+      "-q"
+    ],
+    "variation_dimensions": {
+      "domain": "exception_diagnostics",
+      "mechanism": "structured_error_payload",
+      "module": "click.exceptions.ClickException"
+    },
+    "estimated_complexity": "easy",
+    "task_quality_warnings": [],
+    "generation_metadata": null
+  },
+  "reference_patch": {
+    "artifact_id": "patch-click-exception-hints",
+    "task_id": "click-exception-hints",
+    "base_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "patch_content": "diff --git a/src/click/exceptions.py b/src/click/exceptions.py\nindex 6272c38..d07a105 100644\n--- a/src/click/exceptions.py\n+++ b/src/click/exceptions.py\n@@ -40,17 +40,27 @@ class ClickException(Exception):\n \n     show_color: t.Final[bool | None]\n     message: t.Final[str]\n+    hint: t.Final[str | None]\n \n-    def __init__(self, message: str) -> None:\n+    def __init__(self, message: str, hint: str | None = None) -> None:\n         super().__init__(message)\n         # The context will be removed by the time we print the message, so cache\n         # the color settings here to be used later on (in `show`)\n         self.show_color = resolve_color_default()\n         self.message = message\n+        self.hint = hint\n \n     def format_message(self) -> str:\n         return self.message\n \n+    def to_dict(self) -> dict[str, t.Any]:\n+        return {\n+            \"type\": type(self).__name__,\n+            \"exit_code\": self.exit_code,\n+            \"message\": self.format_message(),\n+            \"hint\": self.hint,\n+        }\n+\n     def __str__(self) -> str:\n         return self.message\n \n@@ -63,6 +73,12 @@ class ClickException(Exception):\n             file=file,\n             color=self.show_color,\n         )\n+        if self.hint:\n+            echo(\n+                _(\"Hint: {hint}\").format(hint=self.hint),\n+                file=file,\n+                color=self.show_color,\n+            )\n \n \n class UsageError(ClickException):\n",
+    "changed_files": [
+      "src/click/exceptions.py"
+    ],
+    "additions": 17,
+    "deletions": 1,
+    "patch_sha256": "0491b0d60defeafc0366c47b968b1557d30f241c206ef8c01049ac96c71c2340",
+    "generation_metadata": null,
+    "validation_status": "pending"
+  },
+  "feature_tests": {
+    "artifact_id": "feat-test-click-exception-hints",
+    "task_id": "click-exception-hints",
+    "test_type": "feature",
+    "framework": "pytest",
+    "test_files": [
+      "test_click_exception_hints_feature.py"
+    ],
+    "test_content": {
+      "tests/test_click_exception_hints_feature.py": "import io\nimport click\n\n\ndef test_click_exception_hint_show_and_omit():\n    buf_with_hint = io.StringIO()\n    err = click.ClickException(\"Config file unreadable\", hint=\"Run `init` first\")\n    err.show(file=buf_with_hint)\n    assert buf_with_hint.getvalue() == \"Error: Config file unreadable\\nHint: Run `init` first\\n\"\n\n    buf_no_hint = io.StringIO()\n    plain = click.ClickException(\"Plain error\")\n    plain.show(file=buf_no_hint)\n    assert buf_no_hint.getvalue() == \"Error: Plain error\\n\"\n\n\ndef test_click_exception_to_dict_payload():\n    err = click.ClickException(\"Missing token\", hint=\"Set API_KEY\")\n    assert err.to_dict() == {\n        \"type\": \"ClickException\",\n        \"exit_code\": 1,\n        \"message\": \"Missing token\",\n        \"hint\": \"Set API_KEY\",\n    }\n"
+    },
+    "expected_behavior_covered": [],
+    "acceptance_criteria_covered": [
+      "AC-001",
+      "AC-002",
+      "AC-003"
+    ],
+    "generation_metadata": null,
+    "validation_status": "pending"
+  },
+  "regression_tests": {
+    "artifact_id": "reg-test-click-exception-hints",
+    "task_id": "click-exception-hints",
+    "test_type": "regression",
+    "framework": "pytest",
+    "test_files": [
+      "test_click_exception_hints_regression.py"
+    ],
+    "test_content": {
+      "tests/test_click_exception_hints_regression.py": "import io\nimport click\n\n\ndef test_click_exception_regression_str_and_exit_code():\n    err = click.ClickException(\"Simple failure\")\n    assert str(err) == \"Simple failure\"\n    assert err.exit_code == 1\n    buf = io.StringIO()\n    err.show(file=buf)\n    assert buf.getvalue() == \"Error: Simple failure\\n\"\n"
+    },
+    "expected_behavior_covered": [
+      "Existing Click API compatibility"
+    ],
+    "acceptance_criteria_covered": [],
+    "generation_metadata": null,
+    "validation_status": "pending"
+  },
+  "task_quality_review": {
+    "task_id": "click-exception-hints",
+    "quality_score": 100,
+    "quality_band": "high",
+    "warnings": [],
+    "blocking_issues": [],
+    "review_reasons": [
+      "Task title is descriptive",
+      "Problem statement provides clear context",
+      "Defined 3 testable acceptance criteria"
+    ],
+    "passed": true
+  },
+  "patch_review": {
+    "patch_sha256": "0491b0d60defeafc0366c47b968b1557d30f241c206ef8c01049ac96c71c2340",
+    "criteria_coverage": [
+      "AC-001",
+      "AC-002",
+      "AC-003"
+    ],
+    "scope_compliance": true,
+    "unrelated_changes": [],
+    "risky_changes": [],
+    "missing_requirements": [],
+    "review_warnings": [],
+    "review_status": "passed"
+  },
+  "candidate_suitability": {
+    "candidate_id": "OPP-COMPLEX-aa144f",
+    "suitability_score": 92,
+    "suitability_band": "high",
+    "reasons": [
+      "Target files verified on disk: ['src/click/exceptions.py']",
+      "Complexity hotspot indicates rich decision logic suitable for boundary verification"
+    ],
+    "risks": [],
+    "required_human_review": false
+  },
+  "package_metadata": {
+    "provider": "cohere-reference-factory",
+    "model": "command-a-03-2025",
+    "prompt_version": "1.0",
+    "generation_timestamp": "2026-12-05T17:39:08.302969+00:00",
+    "seed": null,
+    "source_candidate_id": "OPP-COMPLEX-aa144f",
+    "source_manifest_hash": "667770f0c260f2dfcf91207a849b4dded73394ab96035e928f094f36820aa95c",
+    "source_revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "generation_stage": "package_assembly",
+    "token_usage": {},
+    "estimated_cost": null,
+    "generation_warnings": []
+  },
+  "generation_status": "completed",
+  "validation_status": "not_run",
+  "warnings": [],
+  "package_sha256": "297c510ebe65adb5c00d73f2559c358b0c2426ab723054c84427dba68f07ac36"
+}

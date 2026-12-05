@@ -1,0 +1,13 @@
+{
+  "task_id": "click-help-bullet-sections",
+  "quality_score": 100,
+  "quality_band": "high",
+  "warnings": [],
+  "blocking_issues": [],
+  "review_reasons": [
+    "Task title is descriptive",
+    "Problem statement provides clear context",
+    "Defined 4 testable acceptance criteria"
+  ],
+  "passed": true
+}

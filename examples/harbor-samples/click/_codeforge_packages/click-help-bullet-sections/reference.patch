@@ -1,0 +1,56 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index b9f86b7..1f18472 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -303,6 +303,51 @@ class HelpFormatter:
+         finally:
+             self.dedent()
+ 
++    def write_bullets(
++        self,
++        items: cabc.Iterable[str],
++        bullet: str = "- ",
++    ) -> None:
++        """Writes wrapped bullet list items honoring the active indentation."""
++        base_indent = " " * self.current_indent
++        initial_prefix = f"{base_indent}{bullet}"
++        subsequent_prefix = " " * term_len(initial_prefix)
++        for item in items:
++            self.write(
++                wrap_text(
++                    item,
++                    width=self.width,
++                    initial_indent=initial_prefix,
++                    subsequent_indent=subsequent_prefix,
++                )
++            )
++            self.write("\n")
++
++    def write_kv_list(
++        self,
++        pairs: cabc.Iterable[tuple[str, str]],
++        sep: str = ": ",
++    ) -> None:
++        """Writes aligned key-value entries honoring current indentation."""
++        pair_list = list(pairs)
++        if not pair_list:
++            return
++        max_key_len = max(term_len(k) for k, _ in pair_list)
++        base_indent = " " * self.current_indent
++        subsequent_prefix = " " * (self.current_indent + max_key_len + term_len(sep))
++        for key, value in pair_list:
++            padded_key = f"{key}{' ' * (max_key_len - term_len(key))}{sep}"
++            initial_prefix = f"{base_indent}{padded_key}"
++            self.write(
++                wrap_text(
++                    value,
++                    width=self.width,
++                    initial_indent=initial_prefix,
++                    subsequent_indent=subsequent_prefix,
++                )
++            )
++            self.write("\n")
++
+     def getvalue(self) -> str:
+         """Returns the buffer contents."""
+         return "".join(self.buffer)

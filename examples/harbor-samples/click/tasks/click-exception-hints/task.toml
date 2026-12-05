@@ -1,0 +1,42 @@
+schema_version = "1.4"
+artifacts = ["/app"]
+
+[task]
+name = "codeforge/click-exception-hints"
+version = "1.0.0"
+description = "Add optional hint rendering and to_dict serialization to ClickException"
+authors = [{ name = "CodeForge Task Factory" }]
+keywords = ["coding-task-factory", "click", "feature_development", "easy"]
+
+[metadata]
+base_commit = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+repository = "https://github.com/pallets/click.git"
+repository_name = "click"
+language = "python"
+category = "feature_development"
+difficulty = "easy"
+license = "BSD-3-Clause"
+task_id = "click-exception-hints"
+candidate_id = "OPP-COMPLEX-aa144f"
+source_manifest_hash = "667770f0c260f2dfcf91207a849b4dded73394ab96035e928f094f36820aa95c"
+package_sha256 = "297c510ebe65adb5c00d73f2559c358b0c2426ab723054c84427dba68f07ac36"
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

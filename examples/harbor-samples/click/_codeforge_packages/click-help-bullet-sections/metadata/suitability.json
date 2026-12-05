@@ -1,0 +1,11 @@
+{
+  "candidate_id": "OPP-COMPLEX-4a8b41",
+  "suitability_score": 92,
+  "suitability_band": "high",
+  "reasons": [
+    "Target files verified on disk: ['src/click/formatting.py']",
+    "Complexity hotspot indicates rich decision logic suitable for boundary verification"
+  ],
+  "risks": [],
+  "required_human_review": false
+}
