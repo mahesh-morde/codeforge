@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "task": {
+    "task_id": "retail-coupon-001",
+    "title": "Add minimum-spend coupon eligibility",
+    "difficulty": "medium",
+    "starting_revision": "REPLACE_WITH_OFFICIAL_REPOSITORY_SHA",
+    "problem_statement": "Add coupon eligibility based on a minimum cart subtotal.",
+    "requirements": [
+      "A coupon may define a minimum eligible subtotal.",
+      "The coupon must be rejected when subtotal is below the threshold.",
+      "Existing checkout behaviour must remain compatible."
+    ],
+    "acceptance_criteria": [
+      "A cart meeting the threshold can apply the coupon.",
+      "A cart below the threshold receives a clear validation error."
+    ],
+    "constraints": [
+      "Do not change existing public API response fields."
+    ],
+    "variation_dimensions": {
+      "business_rule": "minimum eligible subtotal",
+      "interaction": "checkout validation"
+    }
+  },
+  "reference_patch": "reference.patch",
+  "tests_path": "tests/",
+  "commands": [
+    {
+      "name": "baseline suite",
+      "kind": "baseline",
+      "argv": [
+        "pytest",
+        "-q"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "feature suite",
+      "kind": "feature",
+      "argv": [
+        "pytest",
+        "-q",
+        "tests/generated"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "regression suite",
+      "kind": "regression",
+      "argv": [
+        "pytest",
+        "-q"
+      ],
+      "timeout_seconds": 180
+    }
+  ]
+}

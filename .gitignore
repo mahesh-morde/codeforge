@@ -1,0 +1,35 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+ENV/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Distribution and packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Operating System files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+
+# Generated runtime workspaces & artifacts
+output/
+repos/
+datasets/
+evaluations/
+examples/phase-7-demo/demo_workspace/
+examples/phase-7-demo/sample_repo/
+.codeforge*

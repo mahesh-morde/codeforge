@@ -1,0 +1,3086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeForge UI — Coding Task Factory & Evaluation Studio</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.10);
+      --accent-border: rgba(2, 132, 199, 0.35);
+      --indigo: #4f46e5;
+      --green: #059669;
+      --green-text: #047857;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #d97706;
+      --amber-text: #b45309;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #e11d48;
+      --red-text: #be123c;
+      --red-soft: rgba(244, 63, 94, 0.13);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --drawer-bg: #ffffff;
+      --diff-add-bg: rgba(16, 185, 129, 0.12);
+      --diff-del-bg: rgba(244, 63, 94, 0.12);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0f17;
+      --bg-panel: #111827;
+      --bg-elevated: #172033;
+      --bg-hover: #1e293b;
+      --border: #263248;
+      --border-subtle: rgba(38, 50, 72, 0.55);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.32);
+      --indigo: #818cf8;
+      --green: #10b981;
+      --green-text: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-text: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --red: #f43f5e;
+      --red-text: #fb7185;
+      --red-soft: rgba(244, 63, 94, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --drawer-bg: #0d1320;
+      --diff-add-bg: rgba(16, 185, 129, 0.1);
+      --diff-del-bg: rgba(244, 63, 94, 0.1);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 256px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+    .brand h1 { font-size: 16px; margin: 0; letter-spacing: -0.02em; }
+    .brand span { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 8px 10px 4px;
+    }
+
+    nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 11px;
+      border-radius: 9px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+    .nav-step {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 7px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .nav-btn.active .nav-step { background: var(--accent); color: white; }
+    .nav-label-wrap { display: flex; align-items: center; min-width: 0; }
+    .nav-count {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .nav-btn.active .nav-count { background: var(--accent-soft); color: var(--accent); }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: 24px 28px 150px;
+      overflow-y: auto;
+      max-width: 1460px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .topbar h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .topbar p { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .actions-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    button, .btn {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--bg-hover); border-color: var(--accent-border); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--indigo));
+      border-color: transparent;
+      color: white;
+      font-weight: 600;
+    }
+    button.primary:hover { filter: brightness(1.06); }
+    button.success {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+      font-weight: 600;
+    }
+    button.success:hover { opacity: 0.92; }
+    button.danger {
+      background: var(--red-soft);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--red-text);
+      font-weight: 600;
+    }
+    button.danger:hover { background: var(--red); color: white; border-color: var(--red); }
+    button.sm { padding: 5px 10px; font-size: 12px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.11), rgba(79, 70, 229, 0.09));
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-border);
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .hero-title { font-size: 19px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .hero-sub { font-size: 13.5px; color: var(--text-muted); margin: 0; max-width: 680px; line-height: 1.5; }
+    .hero-score-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      min-width: 210px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Info / Callout Banners */
+    .callout {
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .callout-muted {
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    /* Pipeline Stepper */
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .step-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .step-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .step-title { font-size: 14.5px; font-weight: 600; color: var(--text); }
+    .step-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+
+    /* Cards & Grid */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 15px; font-weight: 600; margin: 0; }
+    .card-sub { font-size: 12.5px; color: var(--text-muted); margin: 0 0 12px; line-height: 1.45; }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+    .kpi-val { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-soft); color: var(--green-text); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-text); }
+    .badge-red { background: var(--red-soft); color: var(--red-text); }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-gray { background: var(--bg-elevated); color: var(--text-muted); }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: var(--sans);
+    }
+    .field input:focus, .field select:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 6px 0;
+      cursor: pointer;
+    }
+    details.adv-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    details.adv-box summary {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: auto; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+    tr:hover td { background: var(--bg-elevated); }
+    .mono { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+    }
+    .filter-bar input[type="text"], .filter-bar select {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+
+    /* Diff, Code & Formatted Markdown Viewer */
+    pre.code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 8px 0 0;
+      max-height: 360px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .md-doc {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 16px 18px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .md-doc h1 { font-size: 18px; margin: 0 0 10px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; }
+    .md-doc h2 { font-size: 15px; margin: 16px 0 8px; color: var(--accent); }
+    .md-doc h3 { font-size: 13.5px; margin: 12px 0 6px; }
+    .md-doc ul { margin: 6px 0 10px; padding-left: 20px; }
+    .md-doc code { background: var(--bg-elevated); padding: 1px 5px; border-radius: 4px; font-family: var(--mono); font-size: 12px; }
+    .md-doc pre { background: var(--bg-panel); border: 1px solid var(--border); padding: 10px; border-radius: 7px; overflow-x: auto; font-family: var(--mono); font-size: 12px; }
+    .md-doc table { margin: 10px 0; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; }
+
+    .diff-line-add { color: var(--green-text); background: var(--diff-add-bg); display: block; }
+    .diff-line-del { color: var(--red-text); background: var(--diff-del-bg); display: block; }
+    .diff-line-hunk { color: var(--accent); display: block; font-weight: 600; }
+
+    /* Progress bars */
+    .bar-track {
+      height: 7px;
+      background: var(--bg-elevated);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--indigo)); border-radius: 99px; transition: width 0.25s ease; }
+
+    /* Split detail layout */
+    .split {
+      display: grid;
+      grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .split > * { min-width: 0; }
+    @media (max-width: 1100px) { .split { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) {
+      aside { width: 210px; padding: 14px 10px; }
+      .job-drawer { left: 210px !important; }
+    }
+
+    .list-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-panel);
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: all 0.12s ease;
+    }
+    .list-item:hover { border-color: var(--accent-border); background: var(--bg-elevated); }
+    .list-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    /* Live Toast Notification */
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 60;
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--accent-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      max-width: 380px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--green); }
+    .toast.error { border-left-color: var(--red); }
+
+    /* Unified Terminal & Pipeline Drawer */
+    .job-drawer {
+      position: fixed;
+      bottom: 0;
+      left: 256px;
+      right: 0;
+      background: var(--drawer-bg);
+      color: var(--text);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] .job-drawer {
+      background: #0d1320;
+      color: var(--text);
+    }
+    .job-drawer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 20px;
+      cursor: pointer;
+      font-size: 12.5px;
+      gap: 12px;
+    }
+    .job-drawer-body {
+      padding: 8px 20px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .job-drawer:not(.open) .terminal-presets,
+    .job-drawer:not(.open) .terminal-screen {
+      display: none;
+    }
+
+    .terminal-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .terminal-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .terminal-chip:hover { color: var(--accent); border-color: var(--accent-border); }
+
+    .terminal-shell {
+      background: #0b1120;
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .terminal-shell:focus-within { border-color: #38bdf8; }
+
+    .terminal-screen {
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 220px;
+      overflow-y: auto;
+      border-bottom: 1px solid #1e293b;
+    }
+    .job-drawer.tall .terminal-screen { max-height: 46vh; }
+    .term-entry { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #1e293b; }
+    .term-entry:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .term-cmd-line { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 3px; }
+    .term-prompt { color: #34d399; font-weight: 600; }
+    .term-cmd-text { color: #f8fafc; font-weight: 600; }
+    .term-meta { color: #94a3b8; font-size: 11px; }
+    .term-out { white-space: pre-wrap; word-break: break-word; }
+    .term-stderr { color: #fb7185; white-space: pre-wrap; word-break: break-word; }
+
+    .terminal-prompt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: #0b1120;
+    }
+    .terminal-cwd {
+      color: #34d399;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .terminal-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      outline: none;
+      min-width: 140px;
+    }
+    .terminal-input::placeholder { color: #64748b; }
+
+    .hidden { display: none !important; }
+    .empty-state {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      line-height: 1.5;
+    }
+
+    @media print {
+      aside, .topbar, .job-drawer, .actions-row, .filter-bar, .toast { display: none !important; }
+      main { padding: 0; max-width: 100%; }
+      body { background: white; color: black; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      pre.code-box, .md-doc { max-height: none; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-banner" class="toast hidden"></div>
+
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">CF</div>
+      <div>
+        <h1>CodeForge UI</h1>
+        <span>Coding Task Factory · Track 01</span>
+      </div>
+    </div>
+
+    <div class="nav-group-label">Overview</div>
+    <nav>
+      <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+        <span class="nav-label-wrap">Mission Control</span>
+      </button>
+
+      <div class="nav-group-label" style="margin-top:8px;">4-Step Factory Flow</div>
+      <button class="nav-btn" data-tab="analyses" onclick="switchTab('analyses')">
+        <span class="nav-label-wrap"><span class="nav-step">1</span>Repos &amp; Discover</span>
+        <span class="nav-count" id="cnt-analyses">0</span>
+      </button>
+      <button class="nav-btn" data-tab="tasks" onclick="switchTab('tasks')">
+        <span class="nav-label-wrap"><span class="nav-step">2</span>Tasks &amp; Validate</span>
+        <span class="nav-count" id="cnt-tasks">0</span>
+      </button>
+      <button class="nav-btn" data-tab="datasets" onclick="switchTab('datasets')">
+        <span class="nav-label-wrap"><span class="nav-step">3</span>Datasets</span>
+        <span class="nav-count" id="cnt-datasets">0</span>
+      </button>
+      <button class="nav-btn" data-tab="evaluations" onclick="switchTab('evaluations')">
+        <span class="nav-label-wrap"><span class="nav-step">4</span>Agent Eval</span>
+        <span class="nav-count" id="cnt-evaluations">0</span>
+      </button>
+
+      <div class="nav-group-label" style="margin-top:8px;">Evidence &amp; Reports</div>
+      <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">
+        <span class="nav-label-wrap">Reports Hub</span>
+        <span class="nav-count" id="cnt-reports">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div id="exec-pill"><span class="badge badge-green">Isolated Git Worktrees</span></div>
+      <div id="cohere-pill"><span class="badge badge-gray">Checking Cohere...</span></div>
+      <div class="mono" id="workspace-pill" style="word-break: break-all; font-size: 10.5px;"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h2 id="page-title">Mission Control</h2>
+        <p id="page-subtitle">Turn any real Git repository into validated, varied, and reproducible coding benchmarks.</p>
+      </div>
+      <div class="actions-row">
+        <select id="global-repo-filter" onchange="onGlobalRepoFilterChange()" title="Filter views to a single repository so each repo stays isolated" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-panel); color:var(--text); font-size:12.5px;">
+          <option value="">All Repositories</option>
+        </select>
+        <label class="checkbox-row" title="Authorizes running repository tests locally inside isolated Git worktrees (no Docker required).">
+          <input type="checkbox" id="global-local-exec" checked />
+          <span>Allow Local Execution</span>
+        </label>
+        <button id="theme-toggle-btn" onclick="toggleTheme()" title="Switch between Light and Dark theme">Dark Theme</button>
+        <button onclick="refreshAll()">Refresh</button>
+        <button class="danger" onclick="resetWorkspaceArtifacts()" title="Delete all cloned repos, analyses, tasks, datasets, evaluations, and reports">Clear All</button>
+        <button class="primary" onclick="runAction('/api/actions/run-demo', {})" title="Runs all pipeline stages on a sample repo in ~5 seconds">▶ Run 5s Demo</button>
+      </div>
+    </div>
+
+    <!-- TAB: OVERVIEW -->
+    <section id="tab-overview" class="tab-view">
+      <div class="hero-card">
+        <div>
+          <span class="hero-badge">Innodata AI Hackathon 2026 · Challenge 01</span>
+          <h3 class="hero-title">From Any Codebase to Verified Coding Benchmarks — Zero Docker Required</h3>
+          <p class="hero-sub">
+            Discover real task candidates, synthesize requirements + reference patches + independent tests with <strong>Cohere Command A</strong>, verify pre-patch fail / post-patch pass in isolated Git worktrees, and inspect every report right inside this studio.
+          </p>
+          <div class="actions-row" style="margin-top: 12px;">
+            <button class="primary" onclick="runAction('/api/actions/run-demo', {})">▶ Run Complete 5s Demo</button>
+            <button onclick="switchTab('analyses')">+ Connect Public Git Repo</button>
+            <button onclick="switchTab('reports')">Open Reports Hub</button>
+          </div>
+        </div>
+        <div class="hero-score-box">
+          <div class="kpi-label">Challenge 01 Evidence Score</div>
+          <div class="kpi-val" id="hero-readiness-pct" style="font-size: 26px; color: var(--accent);">--%</div>
+          <div class="bar-track"><div class="bar-fill" id="hero-readiness-bar" style="width: 0%;"></div></div>
+          <div class="kpi-sub" id="hero-readiness-sub">Checking workspace evidence...</div>
+        </div>
+      </div>
+
+      <!-- 4-Step Guided Flow -->
+      <div class="stepper-grid">
+        <div class="step-card" onclick="switchTab('analyses')">
+          <div class="step-head"><span>Step 1 · Discover</span><span>Open &rarr;</span></div>
+          <div class="step-title">Connect &amp; Analyze Repo</div>
+          <div class="step-desc">Paste any public GitHub/GitLab URL or prepare the built-in Python repo to find candidate tasks.</div>
+        </div>
+        <div class="step-card" onclick="switchTab('tasks')">
+          <div class="step-head"><span>Step 2 · Build &amp; Verify</span><span>Open &rarr;</span></div>
+          <div class="step-title">Generate &amp; Prove Tasks</div>
+          <div class="step-desc">Synthesize specs, unified patch &amp; tests with Cohere, then run 1-click Verification (Validate + Mutate + Q1–Q9).</div>
+        </div>
+        <div class="step-card" onclick="switchTab('datasets')">
+          <div class="step-head"><span>Step 3 · Package</span><span>Open &rarr;</span></div>
+          <div class="step-title">Build SHA-256 Dataset</div>
+          <div class="step-desc">Lock verified tasks into a checksum-signed dataset bundle ready for repeatable agent benchmarking.</div>
+        </div>
+        <div class="step-card" onclick="switchTab('evaluations')">
+          <div class="step-head"><span>Step 4 · Benchmark</span><span>Open &rarr;</span></div>
+          <div class="step-title">Evaluate Coding Agents</div>
+          <div class="step-desc">Run agents with zero test/patch leakage, measure Pass@1, and inspect all outputs in Reports Hub.</div>
+        </div>
+      </div>
+
+      <!-- Workspace KPIs -->
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">Git Repositories</div>
+          <div class="kpi-val" id="kpi-repos">0</div>
+          <div class="kpi-sub">Connected in workspace</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Generated Tasks</div>
+          <div class="kpi-val" id="kpi-tasks">0</div>
+          <div class="kpi-sub" id="kpi-tasks-sub">Qualified &amp; provisional</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Verified Datasets</div>
+          <div class="kpi-val" id="kpi-datasets">0</div>
+          <div class="kpi-sub">SHA-256 checksum signed</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Agent Evaluation Runs</div>
+          <div class="kpi-val" id="kpi-evals">0</div>
+          <div class="kpi-sub" id="kpi-evals-sub">Sealed Pass@1 runs</div>
+        </div>
+      </div>
+
+      <!-- Hackathon Challenge 01 Compliance & Evidence -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Innodata AI Hackathon — Challenge 01 ("Coding Task Factory") Readiness</h3>
+            <p class="card-sub" style="margin: 4px 0 0;">
+              Live compliance and validation evidence mapped directly to all 5 official judging criteria.
+            </p>
+          </div>
+          <div class="actions-row">
+            <button class="sm" onclick="switchTab('reports')">View Reports Hub</button>
+            <button class="sm" onclick="downloadHackathonReport()">Download .md</button>
+            <button class="sm primary" onclick="switchTab('analyses')">Start With Real Repo</button>
+          </div>
+        </div>
+        <div id="hackathon-panel"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Quick Start Actions</h3>
+            <span class="badge badge-blue">Subprocess Runner</span>
+          </div>
+          <p class="card-sub">
+            Prepare a clean Python sample repository or run all pipeline phases automatically in 5 seconds.
+          </p>
+          <div class="actions-row">
+            <button onclick="runAction('/api/actions/setup-sample-repo', {})">Prepare Sample Python Repo</button>
+            <button class="primary" onclick="runAction('/api/actions/run-demo', {})">▶ Run Complete 5s Demo</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Registered Coding Agent Adapters</h3>
+          </div>
+          <div id="agents-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Recent Pipeline Jobs</h3>
+          <button class="sm" onclick="toggleJobDrawer(true)">Expand Activity Console</button>
+        </div>
+        <div id="overview-jobs"></div>
+      </div>
+    </section>
+
+    <!-- TAB: ANALYSES -->
+    <section id="tab-analyses" class="tab-view hidden">
+      <div class="callout">
+        <div>
+          <strong>Step 1 — Connect &amp; Analyze a Codebase:</strong> Paste any public Git URL or choose a local workspace repo. CodeForge scans AST symbols and test coverage to surface realistic coding task candidates.
+        </div>
+        <div class="actions-row">
+          <button class="sm" onclick="runAction('/api/actions/setup-sample-repo', {})">+ Prepare Sample Python Repo</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Clone &amp; Scan Any Public Git Repository</h3>
+            <span class="badge badge-blue">GitHub · GitLab · Bitbucket</span>
+          </div>
+          <div class="form-grid">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Public Repository URL (HTTPS)</label>
+              <input type="text" id="clone-url" placeholder="https://github.com/owner/repo.git" />
+            </div>
+            <div class="field">
+              <label>Branch / Tag (optional)</label>
+              <input type="text" id="clone-branch" placeholder="Default branch" />
+            </div>
+            <div class="field">
+              <label>Clone Depth</label>
+              <select id="clone-depth">
+                <option value="1">Shallow (fastest, depth=1)</option>
+                <option value="0">Full commit history</option>
+              </select>
+            </div>
+            <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <label class="checkbox-row">
+                <input type="checkbox" id="clone-auto-analyze" checked />
+                <span>Analyze opportunities immediately after cloning</span>
+              </label>
+              <button class="primary" onclick="submitCloneRepo()">Clone &amp; Scan Repo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Analyze Existing Workspace Repository</h3>
+          </div>
+          <div class="form-grid">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Select Repository (or type custom path / URL)</label>
+              <select id="analyze-repo-select" onchange="syncAnalyzeRepoFromSelect()" style="margin-bottom:6px;"></select>
+              <input type="text" id="analyze-repo" value="examples/phase-7-demo/sample_repo" placeholder="repos/my-repo or https://github.com/owner/repo" />
+            </div>
+            <details class="adv-box" style="grid-column: 1 / -1; margin-top:0;">
+              <summary>Advanced: Custom Output Directory</summary>
+              <div class="field" style="margin-top:8px;">
+                <label>Output Analysis Directory</label>
+                <input type="text" id="analyze-out" value="output/analysis" />
+              </div>
+            </details>
+            <div>
+              <button class="primary" onclick="submitAnalyze()">Run Repository Analysis</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <h3 class="card-title">Connected Workspace Repositories</h3>
+        </div>
+        <div id="repos-container"></div>
+      </div>
+
+      <div id="analyses-container"></div>
+    </section>
+
+    <!-- TAB: TASKS & QUALITY -->
+    <section id="tab-tasks" class="tab-view hidden">
+      <div class="callout">
+        <div>
+          <strong>Step 2 &amp; 3 — Generate &amp; Verify Tasks:</strong> Pick your repository and opportunity, generate requirements + patch + tests with <strong>Cohere Command A</strong>, then click <strong>Run Complete Verification</strong>.
+        </div>
+        <div id="gen-env-hint"><span class="badge badge-gray">Checking API key...</span></div>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <h3 class="card-title">Generate a Coding Task Package</h3>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Target Repository</label>
+            <select id="gen-repo-select" onchange="onGenRepoSelectChange()"></select>
+          </div>
+          <div class="field">
+            <label>Opportunity Candidate</label>
+            <select id="gen-candidate-select" onchange="onGenCandidateSelectChange()">
+              <option value="">Auto-pick top scored opportunity</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>LLM Provider</label>
+            <select id="gen-provider">
+              <option value="cohere" selected>cohere (Cohere Command A)</option>
+              <option value="mock">mock (Offline deterministic)</option>
+              <option value="openai-compatible">openai-compatible (Custom URL / Env)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>API Key (in-memory only, optional)</label>
+            <input type="password" id="gen-api-key" placeholder="Uses $COHERE_API_KEY if blank" />
+          </div>
+          <div>
+            <button class="primary" onclick="submitGenerate()">✨ Generate Task</button>
+          </div>
+        </div>
+        <details class="adv-box">
+          <summary>Advanced Options (Custom Repo Path, Candidate ID, Model, Output Folder)</summary>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="field">
+              <label>Repository Path</label>
+              <input type="text" id="gen-repo" value="examples/phase-7-demo/sample_repo" />
+            </div>
+            <div class="field">
+              <label>Candidate Opportunity ID</label>
+              <input type="text" id="gen-candidate" placeholder="Auto-picks top opportunity if blank" />
+            </div>
+            <div class="field">
+              <label>Model (optional)</label>
+              <input type="text" id="gen-model" placeholder="Default: command-a-03-2025" />
+            </div>
+            <div class="field">
+              <label>Output Task Directory</label>
+              <input type="text" id="gen-out" value="output/tasks/task-generated" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="split">
+        <div>
+          <div id="tasks-list"></div>
+        </div>
+        <div id="task-detail-panel" class="card">
+          <div class="empty-state">
+            Select a generated task on the left to inspect its Problem Statement, Unified Patch Diff, Differential Validation, Quality Score (0–100), AST Mutation Testing, and Q1–Q9 Qualification Gates.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: DATASETS -->
+    <section id="tab-datasets" class="tab-view hidden">
+      <div class="callout-muted">
+        <strong>Step 3 — Package &amp; Sign Benchmark Dataset:</strong> Bundles your generated tasks into a versioned benchmark release with SHA-256 verification checksums (<code>manifest.sha256</code>).
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <h3 class="card-title">Build Versioned Benchmark Dataset</h3>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Repository / Tasks Scope</label>
+            <select id="ds-source-select" onchange="syncDsSourceFromSelect()"></select>
+          </div>
+          <div class="field">
+            <label>Dataset Name</label>
+            <input type="text" id="ds-name" value="demo-bench" />
+          </div>
+          <div class="field">
+            <label>Version</label>
+            <input type="text" id="ds-version" value="1.0.0" />
+          </div>
+          <div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="ds-provisional" checked />
+              <span>Include Provisional tasks (not yet fully qualified)</span>
+            </label>
+            <button class="primary" onclick="submitDatasetBuild()">Build &amp; Sign Dataset</button>
+          </div>
+        </div>
+        <details class="adv-box">
+          <summary>Advanced Paths (Source Tasks &amp; Output Folder)</summary>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="field">
+              <label>Source Tasks Directory</label>
+              <input type="text" id="ds-input" value="output/tasks" />
+            </div>
+            <div class="field">
+              <label>Output Datasets Directory</label>
+              <input type="text" id="ds-output" value="datasets" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div id="datasets-container"></div>
+    </section>
+
+    <!-- TAB: EVALUATIONS -->
+    <section id="tab-evaluations" class="tab-view hidden">
+      <div class="callout-muted">
+        <strong>Step 4 — Evaluate Coding Agents:</strong> Benchmarks coding agents inside isolated worktrees with zero leakage of reference patches or hidden tests, reporting <code>Pass@1</code> and anti-tamper seals.
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <h3 class="card-title">Run Coding Agent Evaluation</h3>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Benchmark Dataset</label>
+            <select id="eval-ds-select" onchange="syncEvalDatasetFromSelect()"></select>
+          </div>
+          <div class="field">
+            <label>Agent Adapter</label>
+            <select id="eval-agent">
+              <option value="mock">mock (Built-in simulated agent)</option>
+              <option value="command">command (External CLI agent)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Mock Outcome Scenario</label>
+            <select id="eval-scenario">
+              <option value="">default</option>
+              <option value="correct">correct (solves tasks)</option>
+              <option value="incorrect">incorrect (fails tests)</option>
+              <option value="malformed_patch">malformed_patch</option>
+              <option value="timeout">timeout</option>
+              <option value="error">error</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Attempts per Task</label>
+            <input type="number" id="eval-attempts" value="1" min="1" max="10" />
+          </div>
+          <div>
+            <button class="primary" onclick="submitEvaluateRun()">▶ Run Evaluation</button>
+          </div>
+        </div>
+        <details class="adv-box">
+          <summary>Advanced Paths (Dataset Directory &amp; Output Directory)</summary>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="field">
+              <label>Dataset Directory</label>
+              <input type="text" id="eval-ds" value="datasets/demo-bench/1.0.0" />
+            </div>
+            <div class="field">
+              <label>Output Directory</label>
+              <input type="text" id="eval-out" value="evaluations/run-ui-001" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="split">
+        <div id="evaluations-list"></div>
+        <div id="evaluation-detail-panel" class="card">
+          <div class="empty-state">Select an evaluation run on the left to inspect Pass@1 metrics, individual attempt diagnostics, candidate patches, and cryptographic anti-tamper seal verification.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: REPORTS HUB -->
+    <section id="tab-reports" class="tab-view hidden">
+      <div class="callout">
+        <div>
+          <strong>Unified In-UI Reports Hub:</strong> View every formatted report across your workspace directly in the browser — Challenge 01 Submission Evidence, Repository Analyses, Task Verification &amp; Q1–Q9 Gates, Dataset Checksums, and Agent Evaluations.
+        </div>
+        <div class="actions-row">
+          <button class="sm" onclick="window.print()">Print / Save PDF</button>
+          <button class="sm danger" onclick="resetWorkspaceArtifacts()">Clear All Reports</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <strong style="font-size:12px;">Filter Reports:</strong>
+        <button class="sm" id="rep-filter-all" onclick="setReportFilter('all')">All</button>
+        <button class="sm" id="rep-filter-hackathon" onclick="setReportFilter('hackathon')">Hackathon Evidence</button>
+        <button class="sm" id="rep-filter-analysis" onclick="setReportFilter('analysis')">Repository Analyses</button>
+        <button class="sm" id="rep-filter-task" onclick="setReportFilter('task')">Task &amp; Validation</button>
+        <button class="sm" id="rep-filter-dataset" onclick="setReportFilter('dataset')">Datasets</button>
+        <button class="sm" id="rep-filter-evaluation" onclick="setReportFilter('evaluation')">Evaluations</button>
+      </div>
+
+      <div class="split">
+        <div id="reports-list"></div>
+        <div id="report-detail-panel" class="card">
+          <div class="empty-state">Select any report on the left to inspect the full formatted breakdown inside the UI.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Unified Activity Console & Integrated Terminal -->
+  <div class="job-drawer" id="job-drawer">
+    <div class="job-drawer-bar" onclick="toggleJobDrawer()">
+      <div>
+        <strong>Pipeline Activity Console &amp; Terminal</strong>
+        <span id="job-active-indicator" style="margin-left: 10px; color: var(--text-muted);">Idle</span>
+      </div>
+      <div class="actions-row" onclick="event.stopPropagation()">
+        <button class="sm" id="job-drawer-tall-btn" onclick="toggleJobDrawerTall()">Tall View</button>
+        <button class="sm" onclick="clearConsoleJobs()">Clear</button>
+        <span id="job-drawer-toggle" style="cursor:pointer; padding:4px 6px;" onclick="toggleJobDrawer()">▲ Expand</span>
+      </div>
+    </div>
+    <div class="job-drawer-body" id="job-drawer-body-wrap">
+      <div class="terminal-presets">
+        <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Quick Run:</span>
+        <button class="terminal-chip" onclick="runPresetCommand('codeforge --help')">codeforge --help</button>
+        <button class="terminal-chip" onclick="runPresetCommand('codeforge provider status --provider cohere')">provider status</button>
+        <button class="terminal-chip" onclick="runPresetCommand('python examples/phase-7-demo/run_demo.py')">run_demo.py</button>
+        <button class="terminal-chip" onclick="runPresetCommand('pytest -q')">pytest -q</button>
+        <button class="terminal-chip" onclick="runPresetCommand('git status')">git status</button>
+        <button class="terminal-chip" onclick="runPresetCommand('help')">help</button>
+      </div>
+      <div class="terminal-shell">
+        <div class="terminal-screen" id="job-drawer-body"></div>
+        <div class="terminal-prompt-row">
+          <span class="terminal-cwd" id="terminal-prompt-cwd">codeforge:. $</span>
+          <input
+            type="text"
+            id="terminal-input"
+            class="terminal-input"
+            placeholder="Type any CLI command (e.g. codeforge --help, codeforge provider status --provider cohere, pytest -q, git status, help)"
+            autocomplete="off"
+          />
+          <button class="sm primary" onclick="submitTerminalCommand()">Run</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      overview: null,
+      selectedTaskPath: null,
+      selectedTaskDetail: null,
+      selectedEvalPath: null,
+      selectedEvalDetail: null,
+      selectedReportId: null,
+      reportFilter: "all",
+      repoFilter: "",
+      reportItems: [],
+      reportRawMode: false,
+      activeReportDetailText: "",
+      jobs: [],
+      lastToastJobStatus: {},
+      pollTimer: null,
+      oppFilterText: "",
+      oppFilterCategory: "",
+      oppHideVendor: true,
+      oppShowAll: false,
+      terminalCwd: ".",
+      terminalNotes: [],
+      terminalHistory: [],
+      terminalHistoryIdx: -1,
+    };
+
+    const TAB_META = {
+      overview: ["Mission Control", "Turn any real Git repository into validated, varied, and reproducible coding benchmarks."],
+      analyses: ["Step 1 · Repositories & Opportunity Discovery", "Clone any public Git URL or analyze workspace repos to discover task candidates."],
+      tasks: ["Step 2 & 3 · Generate, Validate & Qualify Tasks", "Synthesize tasks with Cohere Command A and verify everything in 1 click."],
+      datasets: ["Step 3 · Versioned Benchmark Datasets", "Bundle validated tasks into SHA-256 checksum-verified benchmark releases."],
+      evaluations: ["Step 4 · Coding Agent Evaluations", "Benchmark coding agents against isolated worktrees and verify anti-tamper seals."],
+      reports: ["Reports Hub", "Inspect every formatted analysis, task verification, dataset, evaluation, and hackathon evidence report inside the UI."]
+    };
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, kind) {
+      const el = document.getElementById("toast-banner");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `toast ${kind || ""}`;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 4200);
+    }
+
+    // Safe lightweight Markdown-to-HTML formatter (HTML-escapes input first)
+    function renderMarkdown(mdText) {
+      const safe = esc(mdText || "");
+      const lines = safe.split("\n");
+      let html = [];
+      let inCode = false;
+      let inList = false;
+      let tableRows = [];
+
+      const inlineFmt = (txt) => txt
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+      const flushList = () => {
+        if (inList) { html.push("</ul>"); inList = false; }
+      };
+      const flushTable = () => {
+        if (!tableRows.length) return;
+        const rows = tableRows.filter(r => !/^\|?[\s:-]+(\|[\s:-]+)*\|?$/.test(r.trim()));
+        if (rows.length) {
+          html.push('<div class="table-wrap"><table>');
+          rows.forEach((r, idx) => {
+            const cells = r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|");
+            const tag = idx === 0 ? "th" : "td";
+            html.push("<tr>" + cells.map(c => `<${tag}>${inlineFmt(c.trim())}</${tag}>`).join("") + "</tr>");
+          });
+          html.push("</table></div>");
+        }
+        tableRows = [];
+      };
+
+      for (const line of lines) {
+        if (line.trim().startsWith("```")) {
+          flushList();
+          flushTable();
+          if (!inCode) { html.push("<pre>"); inCode = true; }
+          else { html.push("</pre>"); inCode = false; }
+          continue;
+        }
+        if (inCode) { html.push(line + "\n"); continue; }
+
+        if (line.trim().startsWith("|") && line.includes("|")) {
+          flushList();
+          tableRows.push(line);
+          continue;
+        }
+        flushTable();
+
+        const h3 = line.match(/^###\s+(.*)$/);
+        const h2 = line.match(/^##\s+(.*)$/);
+        const h1 = line.match(/^#\s+(.*)$/);
+        if (h1) { flushList(); html.push(`<h1>${inlineFmt(h1[1])}</h1>`); continue; }
+        if (h2) { flushList(); html.push(`<h2>${inlineFmt(h2[1])}</h2>`); continue; }
+        if (h3) { flushList(); html.push(`<h3>${inlineFmt(h3[1])}</h3>`); continue; }
+
+        const li = line.match(/^\s*[-*]\s+(.*)$/) || line.match(/^\s*\d+\.\s+(.*)$/);
+        if (li) {
+          if (!inList) { html.push("<ul>"); inList = true; }
+          html.push(`<li>${inlineFmt(li[1])}</li>`);
+          continue;
+        }
+        flushList();
+
+        if (!line.trim()) {
+          html.push("<div style='height:6px;'></div>");
+        } else if (line.trim() === "---") {
+          html.push("<hr style='border:none;border-top:1px solid var(--border-subtle);margin:10px 0;'>");
+        } else {
+          html.push(`<div>${inlineFmt(line)}</div>`);
+        }
+      }
+      flushList();
+      flushTable();
+      if (inCode) html.push("</pre>");
+      return `<div class="md-doc">${html.join("")}</div>`;
+    }
+
+    function formatItem(item) {
+      if (item && typeof item === "object") {
+        const prefix = item.id ? `${item.id}: ` : "";
+        return prefix + (item.description || item.title || item.message || JSON.stringify(item));
+      }
+      return String(item ?? "");
+    }
+
+    function statusBadge(status) {
+      const s = String(status || "unknown").toLowerCase();
+      if (["pass", "passed", "qualified", "valid", "succeeded", "strong", "excellent", "met", "ready"].includes(s)) {
+        return `<span class="badge badge-green">${esc(status)}</span>`;
+      }
+      if (["provisional", "unsafe_local", "running", "queued", "acceptable", "moderate", "in_progress"].includes(s)) {
+        return `<span class="badge badge-amber">${esc(status)}</span>`;
+      }
+      if (["fail", "failed", "failed_tests", "rejected", "invalid_patch", "agent_error", "sandbox_error"].includes(s)) {
+        return `<span class="badge badge-red">${esc(status)}</span>`;
+      }
+      return `<span class="badge badge-gray">${esc(status)}</span>`;
+    }
+
+    function formatDiff(diffText) {
+      if (!diffText) return '<span style="color:var(--text-muted)">No diff available.</span>';
+      return diffText.split("\n").map(line => {
+        if (line.startsWith("+") && !line.startsWith("+++")) return `<span class="diff-line-add">${esc(line)}</span>`;
+        if (line.startsWith("-") && !line.startsWith("---")) return `<span class="diff-line-del">${esc(line)}</span>`;
+        if (line.startsWith("@@")) return `<span class="diff-line-hunk">${esc(line)}</span>`;
+        return `<span>${esc(line)}\n</span>`;
+      }).join("");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      const [title, sub] = TAB_META[tabId] || ["CodeForge", ""];
+      document.getElementById("page-title").textContent = title;
+      document.getElementById("page-subtitle").textContent = sub;
+    }
+
+    function toggleJobDrawer(forceOpen) {
+      const drawer = document.getElementById("job-drawer");
+      const open = forceOpen !== undefined ? forceOpen : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", open);
+      document.getElementById("job-drawer-toggle").textContent = open ? "▼ Collapse" : "▲ Expand";
+      if (open) {
+        setTimeout(() => document.getElementById("terminal-input")?.focus(), 40);
+      }
+    }
+
+    function toggleJobDrawerTall() {
+      const drawer = document.getElementById("job-drawer");
+      const tall = !drawer.classList.contains("tall");
+      drawer.classList.toggle("tall", tall);
+      if (tall) toggleJobDrawer(true);
+      const btn = document.getElementById("job-drawer-tall-btn");
+      if (btn) btn.textContent = tall ? "Compact View" : "Tall View";
+    }
+
+    async function clearConsoleJobs() {
+      try {
+        await apiFetch("/api/jobs/clear", { method: "POST" });
+        state.terminalNotes = [];
+        await refreshJobs();
+      } catch (err) {
+        const msg = err.message === "Method Not Allowed" || err.message === "Not Found"
+          ? "Restart required: stop `codeforge ui` (Ctrl+C in your terminal) and run it again so the new backend API routes load."
+          : err.message;
+        showToast("Clear failed: " + msg, "error");
+      }
+    }
+
+    function runPresetCommand(cmd) {
+      const input = document.getElementById("terminal-input");
+      if (input) input.value = cmd;
+      submitTerminalCommand();
+    }
+
+    async function submitTerminalCommand() {
+      const input = document.getElementById("terminal-input");
+      if (!input) return;
+      const command = input.value.trim();
+      if (!command) return;
+
+      toggleJobDrawer(true);
+      state.terminalHistory.push(command);
+      state.terminalHistoryIdx = state.terminalHistory.length;
+      input.value = "";
+
+      try {
+        const res = await apiFetch("/api/actions/terminal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ command, cwd: state.terminalCwd }),
+        });
+
+        if (res.type === "cd") {
+          state.terminalCwd = res.cwd || ".";
+          const cwdEl = document.getElementById("terminal-prompt-cwd");
+          if (cwdEl) cwdEl.textContent = `codeforge:${state.terminalCwd} $`;
+          state.terminalNotes.push({
+            created_at: new Date().toISOString(),
+            command,
+            cwd: state.terminalCwd,
+            output: `Changed directory to ${state.terminalCwd}`,
+            isError: false,
+          });
+          renderJobs(state.jobs);
+        } else if (res.type === "clear") {
+          state.terminalNotes = [];
+          await refreshJobs();
+        } else if (res.type === "message") {
+          state.terminalNotes.push({
+            created_at: new Date().toISOString(),
+            command,
+            cwd: res.cwd || state.terminalCwd,
+            output: res.output || "",
+            isError: false,
+          });
+          renderJobs(state.jobs);
+        } else {
+          await refreshJobs();
+          startPolling();
+        }
+      } catch (err) {
+        const msg = err.message === "Not Found" || err.message === "Method Not Allowed"
+          ? "Backend terminal route not loaded in the running server process. Press Ctrl+C in the terminal running `codeforge ui` and restart it (`.venv/bin/codeforge ui --open`), then refresh this page."
+          : err.message;
+        state.terminalNotes.push({
+          created_at: new Date().toISOString(),
+          command,
+          cwd: state.terminalCwd,
+          output: msg,
+          isError: true,
+        });
+        renderJobs(state.jobs);
+      }
+    }
+
+    async function apiFetch(url, options) {
+      let res;
+      try {
+        res = await fetch(url, options);
+      } catch (netErr) {
+        throw new Error("Cannot reach CodeForge UI server at " + window.location.origin + ". Make sure `codeforge ui` is running in your terminal, then refresh (Cmd+Shift+R).");
+      }
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (_) {}
+      if (!res.ok) {
+        const msg = Array.isArray(data.detail)
+          ? data.detail.map(d => d.msg || JSON.stringify(d)).join("; ")
+          : (data.detail || `HTTP ${res.status} error`);
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    async function refreshAll() {
+      try {
+        const data = await apiFetch("/api/overview");
+        state.overview = data;
+        renderOverview(data);
+        populateFormSelectors(data);
+        renderRepos(data.repositories || []);
+        renderAnalyses(data.analyses || []);
+        renderTasksList(data.tasks || []);
+        renderDatasets(data.datasets || []);
+        renderEvaluationsList(data.evaluations || []);
+        renderReportsHub(data);
+        await refreshJobs();
+      } catch (err) {
+        showToast("Failed to load overview: " + err.message, "error");
+      }
+    }
+
+    function repoNameMatchesFilter(names) {
+      if (!state.repoFilter) return true;
+      const list = Array.isArray(names) ? names : [names];
+      return list.some(n => String(n || "").toLowerCase() === state.repoFilter.toLowerCase());
+    }
+
+    function onGlobalRepoFilterChange() {
+      const sel = document.getElementById("global-repo-filter");
+      state.repoFilter = sel ? sel.value : "";
+      if (state.overview) {
+        renderAnalyses(state.overview.analyses || []);
+        renderTasksList(state.overview.tasks || []);
+        renderDatasets(state.overview.datasets || []);
+        renderEvaluationsList(state.overview.evaluations || []);
+        renderReportsHub(state.overview);
+      }
+    }
+
+    async function deleteArtifact(path, label) {
+      if (!path) return;
+      if (!confirm(`Delete "${label || path}"?\n\nPath: ${path}\nThis permanently removes only this generated/cloned item.`)) {
+        return;
+      }
+      try {
+        await apiFetch("/api/artifacts/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path }),
+        });
+        if (state.selectedTaskPath === path) {
+          state.selectedTaskPath = null;
+          state.selectedTaskDetail = null;
+          const p = document.getElementById("task-detail-panel");
+          if (p) p.innerHTML = '<div class="empty-state">Select a generated task on the left to inspect details.</div>';
+        }
+        if (state.selectedEvalPath === path) {
+          state.selectedEvalPath = null;
+          state.selectedEvalDetail = null;
+          const p = document.getElementById("evaluation-detail-panel");
+          if (p) p.innerHTML = '<div class="empty-state">Select an evaluation run on the left to inspect details.</div>';
+        }
+        if (state.selectedReportId && state.selectedReportId.endsWith(":" + path)) {
+          state.selectedReportId = null;
+        }
+        showToast(`Deleted: ${label || path}`, "success");
+        await refreshAll();
+      } catch (err) {
+        showToast("Delete failed: " + err.message, "error");
+      }
+    }
+
+    async function resetWorkspaceArtifacts() {
+      if (!confirm("Delete ALL cloned repositories, analyses, generated tasks, datasets, evaluations, demo outputs, and finished jobs?\n\nYour source code (src/, tests/, README.md) is never touched.")) {
+        return;
+      }
+      try {
+        const res = await apiFetch("/api/artifacts/reset", { method: "POST" });
+        state.selectedTaskPath = null;
+        state.selectedTaskDetail = null;
+        state.selectedEvalPath = null;
+        state.selectedEvalDetail = null;
+        state.selectedReportId = null;
+        state.repoFilter = "";
+        state.terminalNotes = [];
+        const tp = document.getElementById("task-detail-panel");
+        if (tp) tp.innerHTML = '<div class="empty-state">Workspace cleared. Generate or run 5s demo to start fresh.</div>';
+        const ep = document.getElementById("evaluation-detail-panel");
+        if (ep) ep.innerHTML = '<div class="empty-state">Workspace cleared. Run an evaluation to see results.</div>';
+        const rp = document.getElementById("report-detail-panel");
+        if (rp) rp.innerHTML = '<div class="empty-state">Select a report on the left.</div>';
+        const cnt = (res.deleted_roots || []).length;
+        showToast(`Workspace reset cleanly (${cnt} folder(s) removed)`, "success");
+        await refreshAll();
+      } catch (err) {
+        showToast("Reset failed: " + err.message, "error");
+      }
+    }
+
+    function populateFormSelectors(data) {
+      const repos = data.repositories || [];
+      const datasets = data.datasets || [];
+
+      const rfSel = document.getElementById("global-repo-filter");
+      if (rfSel) {
+        const names = Array.from(new Set([
+          ...repos.filter(r => !r.is_workspace_self).map(r => r.name),
+          ...(data.analyses || []).map(a => a.repository_name),
+          ...(data.tasks || []).map(t => t.repository_name),
+        ].filter(Boolean))).sort();
+        rfSel.innerHTML = '<option value="">All Repositories</option>' +
+          names.map(n => `<option value="${esc(n)}">${esc(n)} only</option>`).join("");
+        if (names.includes(state.repoFilter)) rfSel.value = state.repoFilter;
+        else state.repoFilter = "";
+      }
+
+      const anSel = document.getElementById("analyze-repo-select");
+      const anInput = document.getElementById("analyze-repo");
+      if (anSel) {
+        const cur = anInput?.value || "";
+        anSel.innerHTML = (repos.length
+          ? repos.map(r => `<option value="${esc(r.path)}">${esc(r.name)} (${esc(r.path)})</option>`).join("")
+          : '<option value="examples/phase-7-demo/sample_repo">sample_repo (examples/phase-7-demo/sample_repo)</option>')
+          + '<option value="__custom__">Custom path / URL...</option>';
+        if (repos.some(r => r.path === cur)) anSel.value = cur;
+      }
+
+      const genSel = document.getElementById("gen-repo-select");
+      const genInput = document.getElementById("gen-repo");
+      if (genSel) {
+        const cur = genInput?.value || "";
+        genSel.innerHTML = repos.length
+          ? repos.map(r => `<option value="${esc(r.path)}">${esc(r.name)} (${esc(r.path)})</option>`).join("")
+          : '<option value="examples/phase-7-demo/sample_repo">sample_repo (examples/phase-7-demo/sample_repo)</option>';
+        if (repos.some(r => r.path === cur)) {
+          genSel.value = cur;
+        } else if (repos.length) {
+          const preferred = repos.find(r => r.is_sample_repo) || repos.find(r => !r.is_workspace_self) || repos[0];
+          genSel.value = preferred.path;
+          if (genInput) genInput.value = preferred.path;
+        }
+        refreshCandidateOptionsForRepo(genSel.value);
+      }
+
+      const dsSrcSel = document.getElementById("ds-source-select");
+      if (dsSrcSel) {
+        const repoNames = Array.from(new Set((data.tasks || []).map(t => t.repository_name).filter(Boolean))).sort();
+        const opts = [
+          { path: "output/tasks", label: "All generated tasks (output/tasks)", name: "all-repos-bench" },
+          ...repoNames.map(n => ({ path: `output/tasks/${n}`, label: `Repo "${n}" tasks only (output/tasks/${n})`, name: `${n}-bench` })),
+        ];
+        if ((data.tasks || []).some(t => t.path.startsWith("examples/phase-7-demo/demo_workspace"))) {
+          opts.push({ path: "examples/phase-7-demo/demo_workspace/tasks", label: "Demo workspace tasks", name: "demo-bench" });
+        }
+        const curIn = document.getElementById("ds-input")?.value || "";
+        dsSrcSel.innerHTML = opts.map(o => `<option value="${esc(o.path)}" data-bench="${esc(o.name)}">${esc(o.label)}</option>`).join("");
+        if (opts.some(o => o.path === curIn)) dsSrcSel.value = curIn;
+      }
+
+      const dsSel = document.getElementById("eval-ds-select");
+      const dsInput = document.getElementById("eval-ds");
+      if (dsSel) {
+        const cur = dsInput?.value || "";
+        dsSel.innerHTML = datasets.length
+          ? datasets.map(d => `<option value="${esc(d.path)}">${esc(d.dataset_id)} (${esc(d.task_count)} tasks)</option>`).join("")
+          : '<option value="datasets/demo-bench/1.0.0">datasets/demo-bench/1.0.0 (build dataset first)</option>';
+        if (datasets.some(d => d.path === cur)) {
+          dsSel.value = cur;
+        } else if (datasets.length && dsInput) {
+          dsSel.value = datasets[0].path;
+          dsInput.value = datasets[0].path;
+        }
+      }
+    }
+
+    function syncDsSourceFromSelect() {
+      const sel = document.getElementById("ds-source-select");
+      const inp = document.getElementById("ds-input");
+      const nameEl = document.getElementById("ds-name");
+      if (!sel) return;
+      if (inp) inp.value = sel.value;
+      const opt = sel.options[sel.selectedIndex];
+      if (nameEl && opt && opt.dataset.bench) {
+        nameEl.value = opt.dataset.bench;
+      }
+    }
+
+    function syncAnalyzeRepoFromSelect() {
+      const sel = document.getElementById("analyze-repo-select");
+      const inp = document.getElementById("analyze-repo");
+      if (sel && inp && sel.value !== "__custom__") {
+        inp.value = sel.value;
+        const name = sel.value.split("/").pop() || "repo";
+        const outEl = document.getElementById("analyze-out");
+        if (outEl) outEl.value = `output/analysis/${name}`;
+      }
+    }
+
+    function onGenRepoSelectChange() {
+      const sel = document.getElementById("gen-repo-select");
+      const inp = document.getElementById("gen-repo");
+      if (sel && inp) {
+        inp.value = sel.value;
+        refreshCandidateOptionsForRepo(sel.value);
+        onGenCandidateSelectChange();
+      }
+    }
+
+    function refreshCandidateOptionsForRepo(repoPath) {
+      const candSel = document.getElementById("gen-candidate-select");
+      const candInp = document.getElementById("gen-candidate");
+      if (!candSel) return;
+      const analyses = state.overview?.analyses || [];
+      const repoName = (repoPath || "").split("/").pop();
+      const matched = analyses.find(a => a.repository_name === repoName) || analyses[0];
+      const opps = (matched?.opportunities || [])
+        .filter(o => !isVendorAssetPath(`${o.title} ${(o.target_files || []).join(" ")}`))
+        .slice(0, 30);
+
+      candSel.innerHTML = '<option value="">Auto-pick highest scored candidate</option>' +
+        opps.map(o => `<option value="${esc(o.candidate_id)}">[${esc(o.score)} pts] ${esc(o.candidate_id)} — ${esc(o.title).slice(0, 65)}</option>`).join("");
+      if (candInp && candInp.value && opps.some(o => o.candidate_id === candInp.value)) {
+        candSel.value = candInp.value;
+      }
+    }
+
+    function onGenCandidateSelectChange() {
+      const sel = document.getElementById("gen-candidate-select");
+      const inp = document.getElementById("gen-candidate");
+      const out = document.getElementById("gen-out");
+      const repoPath = document.getElementById("gen-repo")?.value?.trim() || "repo";
+      const repoSlug = (repoPath.split("/").pop() || "repo").replace(/[^A-Za-z0-9._-]+/g, "-");
+      if (sel && inp) {
+        inp.value = sel.value;
+        if (out) {
+          out.value = sel.value
+            ? `output/tasks/${repoSlug}/task-${sel.value.toLowerCase()}`
+            : `output/tasks/${repoSlug}/task-${Date.now().toString(36).slice(-5)}`;
+        }
+      }
+    }
+
+    function syncEvalDatasetFromSelect() {
+      const sel = document.getElementById("eval-ds-select");
+      const inp = document.getElementById("eval-ds");
+      if (sel && inp) inp.value = sel.value;
+    }
+
+    function renderOverview(data) {
+      const env = data.environment || {};
+      const execPill = document.getElementById("exec-pill");
+      if (execPill) {
+        execPill.innerHTML = `<span class="badge badge-green">Isolated Git Worktrees</span>`;
+      }
+      const cohereReady = Boolean(env.cohere_configured);
+      const coherePill = document.getElementById("cohere-pill");
+      if (coherePill) {
+        coherePill.innerHTML = cohereReady
+          ? `<span class="badge badge-green">Cohere Env Key Ready</span>`
+          : `<span class="badge badge-amber">Cohere: Enter Key in Step 2</span>`;
+      }
+      const genHint = document.getElementById("gen-env-hint");
+      if (genHint) {
+        genHint.innerHTML = cohereReady
+          ? `<span class="badge badge-green">COHERE_API_KEY Active in Env</span>`
+          : `<span class="badge badge-amber">Paste Cohere Key Below (or use Mock)</span>`;
+      }
+      document.getElementById("workspace-pill").textContent = env.workspace_root || "";
+
+      const repos = data.repositories || [];
+      const analyses = data.analyses || [];
+      const tasks = data.tasks || [];
+      const datasets = data.datasets || [];
+      const evals = data.evaluations || [];
+
+      document.getElementById("cnt-analyses").textContent = analyses.length;
+      document.getElementById("cnt-tasks").textContent = tasks.length;
+      document.getElementById("cnt-datasets").textContent = datasets.length;
+      document.getElementById("cnt-evaluations").textContent = evals.length;
+
+      document.getElementById("kpi-repos").textContent = repos.length;
+      document.getElementById("kpi-tasks").textContent = tasks.length;
+      document.getElementById("kpi-datasets").textContent = datasets.length;
+      document.getElementById("kpi-evals").textContent = evals.length;
+
+      renderHackathonPanel(data.hackathon);
+
+      const agentsHtml = (env.agents || []).map(a => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border-subtle);">
+          <div>
+            <strong>${esc(a.agent_id)}</strong> <span style="color:var(--text-muted); font-size:12px;">(${esc(a.name)} v${esc(a.version)})</span>
+            <div style="font-size:12px; color:var(--text-muted);">${esc(a.description)}</div>
+          </div>
+          ${a.is_mock ? '<span class="badge badge-amber">Mock Adapter</span>' : '<span class="badge badge-blue">Real CLI</span>'}
+        </div>
+      `).join("");
+      document.getElementById("agents-list").innerHTML = agentsHtml || '<div class="empty-state">No agents registered.</div>';
+    }
+
+    function renderHackathonPanel(hk) {
+      const panel = document.getElementById("hackathon-panel");
+      if (!panel) return;
+      if (!hk) {
+        panel.innerHTML = '<div class="empty-state">Loading hackathon compliance metrics...</div>';
+        return;
+      }
+
+      const scorePct = Math.round((hk.criteria || []).reduce((acc, c) => {
+        const mult = c.status === "met" ? 1 : (c.status === "in_progress" ? 0.5 : 0);
+        return acc + (c.weight_pct || 0) * mult;
+      }, 0));
+      const heroPct = document.getElementById("hero-readiness-pct");
+      const heroBar = document.getElementById("hero-readiness-bar");
+      const heroSub = document.getElementById("hero-readiness-sub");
+      if (heroPct) heroPct.textContent = `${scorePct}%`;
+      if (heroBar) heroBar.style.width = `${scorePct}%`;
+      if (heroSub) {
+        const metCnt = (hk.criteria || []).filter(c => c.status === "met").length;
+        heroSub.textContent = `${metCnt}/5 Challenge 01 criteria fully met`;
+      }
+
+      const criteriaRows = (hk.criteria || []).map(c => `
+        <tr>
+          <td><strong>${esc(c.name)}</strong></td>
+          <td><span class="badge badge-blue">${esc(c.weight_pct)}%</span></td>
+          <td>${statusBadge(c.status)}</td>
+          <td style="font-size:12.5px; color:var(--text-muted);">${esc(c.summary)}</td>
+        </tr>
+      `).join("");
+
+      const varData = hk.variation || {};
+      const oppCats = varData.opportunity_categories || [];
+      const taskCats = varData.task_categories || [];
+      const diffs = varData.difficulties || [];
+      const providers = varData.providers || [];
+
+      panel.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Evaluation Criterion</th><th>Weight</th><th>Status</th><th>Live Workspace Evidence</th></tr></thead>
+            <tbody>${criteriaRows}</tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); font-size:12.5px;">
+          <strong>Meaningful Variation Diversity:</strong>
+          <div class="pill-row">
+            ${oppCats.map(c => `<span class="badge badge-purple">Opp: ${esc(c)}</span>`).join("")}
+            ${taskCats.map(c => `<span class="badge badge-blue">Task: ${esc(c)}</span>`).join("")}
+            ${diffs.map(d => `<span class="badge badge-gray">Difficulty: ${esc(d)}</span>`).join("")}
+            ${providers.map(p => `<span class="badge badge-green">Provider: ${esc(p)}</span>`).join("")}
+            ${(!oppCats.length && !taskCats.length) ? '<span style="color:var(--text-muted);">Run Step 1 &amp; Step 2 (or click Run 5s Demo) to populate live diversity pills.</span>' : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content || ""], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function toggleReportPanel(elId) {
+      const el = document.getElementById(elId);
+      if (el) el.classList.toggle("hidden");
+    }
+
+    async function downloadHackathonReport() {
+      try {
+        const res = await apiFetch("/api/hackathon/report");
+        downloadTextFile("codeforge-hackathon-evidence.md", res.markdown || "");
+      } catch (err) {
+        showToast("Failed to download report: " + err.message, "error");
+      }
+    }
+
+    function renderRepos(repos) {
+      const el = document.getElementById("repos-container");
+      if (!el) return;
+      if (!repos.length) {
+        el.innerHTML = '<div class="empty-state">No repositories discovered yet. Clone a public Git URL above or prepare the sample Python repo.</div>';
+        return;
+      }
+      el.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Repository</th><th>Workspace Path</th><th>Remote Origin</th><th>Next Action</th></tr></thead>
+            <tbody>
+              ${repos.map(r => `
+                <tr>
+                  <td><strong>${esc(r.name)}</strong> ${r.is_sample_repo ? '<span class="badge badge-gray">Sample</span>' : (r.is_workspace_self ? '<span class="badge badge-blue">CodeForge</span>' : '')}</td>
+                  <td class="mono">${esc(r.path)}</td>
+                  <td class="mono" style="color:var(--text-muted);">${esc(r.remote_url || 'Local repository')}</td>
+                  <td>
+                    <div class="actions-row">
+                      <button class="sm" onclick="quickAnalyzeRepo('${esc(r.path)}', '${esc(r.name)}')">Analyze</button>
+                      <button class="sm primary" onclick="useRepoForGenerate('${esc(r.path)}')">Generate Task &rarr;</button>
+                      ${r.deletable ? `<button class="sm danger" onclick="deleteArtifact('${esc(r.path)}', 'Repo ${esc(r.name)}')">Delete</button>` : ""}
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function quickAnalyzeRepo(repoPath, repoName) {
+      document.getElementById("analyze-repo").value = repoPath;
+      document.getElementById("analyze-out").value = `output/analysis/${repoName}`;
+      submitAnalyze();
+    }
+
+    function useRepoForGenerate(repoPath) {
+      switchTab("tasks");
+      document.getElementById("gen-repo").value = repoPath;
+      const sel = document.getElementById("gen-repo-select");
+      if (sel) {
+        sel.value = repoPath;
+        refreshCandidateOptionsForRepo(repoPath);
+      }
+    }
+
+    function isVendorAssetPath(text) {
+      const lower = String(text || "").toLowerCase();
+      return (
+        lower.includes("public/assets/") ||
+        lower.includes("node_modules/") ||
+        lower.includes("/vendor/") ||
+        lower.includes(".min.") ||
+        lower.includes("dist/")
+      );
+    }
+
+    function updateOppFilter() {
+      const qEl = document.getElementById("opp-search-input");
+      const cEl = document.getElementById("opp-cat-select");
+      const vEl = document.getElementById("opp-hide-vendor");
+      if (qEl) state.oppFilterText = qEl.value.trim().toLowerCase();
+      if (cEl) state.oppFilterCategory = cEl.value;
+      if (vEl) state.oppHideVendor = vEl.checked;
+      renderAnalyses(state.overview?.analyses || []);
+    }
+
+    function toggleOppShowAll() {
+      state.oppShowAll = !state.oppShowAll;
+      renderAnalyses(state.overview?.analyses || []);
+    }
+
+    function renderAnalyses(analyses) {
+      const el = document.getElementById("analyses-container");
+      const visible = (analyses || []).filter(a => repoNameMatchesFilter(a.repository_name));
+      if (!visible.length) {
+        el.innerHTML = state.repoFilter
+          ? `<div class="empty-state">No analyses found for repository <strong>${esc(state.repoFilter)}</strong>. Switch filter to All Repositories or analyze this repo.</div>`
+          : '<div class="empty-state">No repository analyses found yet. Clone/Analyze a repository above or click <strong>▶ Run 5s Demo</strong> in the top bar.</div>';
+        return;
+      }
+
+      const allCats = Array.from(new Set(
+        visible.flatMap(a => (a.opportunities || []).map(o => o.category).filter(Boolean))
+      )).sort();
+
+      const toolbar = `
+        <div class="filter-bar">
+          <strong style="font-size:12px;">Filter Opportunities:</strong>
+          <input type="text" id="opp-search-input" placeholder="Search symbol, file, or ID..." value="${esc(state.oppFilterText)}" oninput="updateOppFilter()" style="min-width:210px;" />
+          <select id="opp-cat-select" onchange="updateOppFilter()">
+            <option value="">All categories</option>
+            ${allCats.map(c => `<option value="${esc(c)}" ${state.oppFilterCategory === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+          </select>
+          <label class="checkbox-row" style="padding:0;">
+            <input type="checkbox" id="opp-hide-vendor" ${state.oppHideVendor ? "checked" : ""} onchange="updateOppFilter()" />
+            <span>Hide vendor/minified assets</span>
+          </label>
+          <button class="sm" onclick="toggleOppShowAll()">${state.oppShowAll ? "Show Top 25" : "Show All Matches"}</button>
+        </div>
+      `;
+
+      const cards = visible.map((a) => {
+        const idx = (analyses || []).indexOf(a);
+        const repoRoot = (a.manifest && a.manifest.repository_root) ? a.manifest.repository_root : "";
+        const rawOpps = a.opportunities || [];
+        const filtered = rawOpps.filter(o => {
+          const blob = `${o.candidate_id} ${o.title} ${(o.target_files || []).join(" ")}`.toLowerCase();
+          if (state.oppHideVendor && isVendorAssetPath(blob)) return false;
+          if (state.oppFilterCategory && o.category !== state.oppFilterCategory) return false;
+          if (state.oppFilterText && !blob.includes(state.oppFilterText)) return false;
+          return true;
+        });
+        const shown = state.oppShowAll ? filtered : filtered.slice(0, 25);
+        const langs = (a.languages || []).map(l =>
+          typeof l === "object"
+            ? `<span class="badge badge-gray">${esc(l.language)}: ${esc(l.files)} (${esc(l.percentage)}%)</span>`
+            : `<span class="badge badge-gray">${esc(l)}</span>`
+        ).join("");
+        const fws = [...(a.frameworks || []), ...(a.test_frameworks || [])]
+          .map(f => `<span class="badge badge-blue">${esc(f)}</span>`)
+          .join("");
+        const reportPanelId = `analysis-report-panel-${idx}`;
+
+        return `
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">${esc(a.repository_name)} <span class="mono" style="color:var(--text-muted); font-weight:400;">(${esc(a.path)})</span></h3>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                Commit: <span class="mono">${esc((a.commit_sha || "").slice(0, 12))}</span> ·
+                Branch: <strong>${esc(a.branch || "HEAD")}</strong> ·
+                Files Analyzed: <strong>${esc(a.total_files ?? 0)}</strong>
+              </div>
+              ${(langs || fws) ? `<div class="pill-row">${langs}${fws}</div>` : ""}
+            </div>
+            <div class="actions-row">
+              <span class="badge badge-blue">Showing ${shown.length} of ${filtered.length} matched (${a.total_opportunities} total)</span>
+              ${a.report_markdown ? `<button class="sm" onclick="toggleReportPanel('${reportPanelId}')">View Full Report</button>` : ""}
+              ${a.report_markdown ? `<button class="sm" onclick="downloadAnalysisReport(${idx})">Download .md</button>` : ""}
+              <button class="sm danger" onclick="deleteArtifact('${esc(a.path)}', 'Analysis ${esc(a.repository_name)}')">Delete</button>
+            </div>
+          </div>
+          ${a.report_markdown ? `
+            <div id="${reportPanelId}" class="hidden" style="margin-bottom:14px;">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+                Analysis Report (<span class="mono">${esc(a.path)}/analysis-report.md</span>)
+              </div>
+              ${renderMarkdown(a.report_markdown)}
+            </div>
+          ` : ""}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Candidate ID</th><th>Category</th><th>Opportunity Title</th><th>Priority Score</th><th>Action</th></tr></thead>
+              <tbody>
+                ${shown.length ? shown.map(o => `
+                  <tr>
+                    <td class="mono">${esc(o.candidate_id)}</td>
+                    <td><span class="badge badge-purple">${esc(o.category)}</span></td>
+                    <td>${esc(o.title)}</td>
+                    <td><strong>${esc(o.score)}</strong>/100 <span style="color:var(--text-muted);">(${esc(o.potential)})</span></td>
+                    <td>
+                      <button class="sm primary" onclick="prefillAndGenerate('${esc(o.candidate_id)}', '${esc(repoRoot)}')">Generate Task &rarr;</button>
+                    </td>
+                  </tr>
+                `).join("") : '<tr><td colspan="5" style="color:var(--text-muted); text-align:center;">No opportunities match the active filter.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      }).join("");
+
+      el.innerHTML = toolbar + cards;
+    }
+
+    function downloadAnalysisReport(idx) {
+      const a = (state.overview?.analyses || [])[idx];
+      if (!a || !a.report_markdown) return;
+      downloadTextFile(`${a.repository_name || "analysis"}-report.md`, a.report_markdown);
+    }
+
+    function prefillAndGenerate(candidateId, repoRoot) {
+      switchTab("tasks");
+      if (repoRoot) {
+        const root = (state.overview?.environment?.workspace_root || "").replace(/\/$/, "");
+        const rel = (root && repoRoot.startsWith(root + "/")) ? repoRoot.slice(root.length + 1) : repoRoot;
+        document.getElementById("gen-repo").value = rel;
+        const sel = document.getElementById("gen-repo-select");
+        if (sel) {
+          sel.value = rel;
+          refreshCandidateOptionsForRepo(rel);
+        }
+      }
+      document.getElementById("gen-candidate").value = candidateId;
+      const candSel = document.getElementById("gen-candidate-select");
+      if (candSel) candSel.value = candidateId;
+      const repoSlug = (repoPath.split(/[\\/]/).filter(Boolean).pop() || "repo").replace(/[^a-zA-Z0-9._-]+/g, "-").toLowerCase();
+      document.getElementById("gen-out").value = `output/tasks/${repoSlug}/task-${candidateId.toLowerCase()}`;
+    }
+
+    function resolveRepoPathForTask(taskDetail) {
+      const repoName = taskDetail?.repository_name || taskDetail?.task_spec?.repository_name || "";
+      const repos = state.overview?.repositories || [];
+      if (repoName) {
+        const match = repos.find(r => r.name === repoName);
+        if (match && match.path) return match.path;
+      }
+      const genVal = document.getElementById("gen-repo")?.value?.trim();
+      return genVal || "examples/phase-7-demo/sample_repo";
+    }
+
+    function renderTasksList(tasks) {
+      const el = document.getElementById("tasks-list");
+      const visible = (tasks || []).filter(t => repoNameMatchesFilter(t.repository_name));
+      if (!visible.length) {
+        el.innerHTML = state.repoFilter
+          ? `<div class="empty-state">No tasks generated yet for <strong>${esc(state.repoFilter)}</strong>.</div>`
+          : '<div class="empty-state">No task packages generated yet. Click <strong>✨ Generate Task</strong> above or <strong>▶ Run 5s Demo</strong>.</div>';
+        return;
+      }
+      el.innerHTML = visible.map(t => `
+        <div class="list-item ${state.selectedTaskPath === t.path ? 'selected' : ''}" onclick="selectTask('${esc(t.path)}')">
+          <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
+            <strong style="font-size:13.5px;">${esc(t.task_id)}</strong>
+            ${t.qualification_status ? statusBadge(t.qualification_status) : (t.validation_status ? statusBadge(t.validation_status) : '<span class="badge badge-gray">Needs Verification</span>')}
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin:5px 0;">${esc(t.title)}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:11px;">
+            ${t.repository_name ? `<span class="badge badge-gray">${esc(t.repository_name)}</span>` : ""}
+            ${t.quality_score != null ? `<span class="badge badge-blue">Quality ${t.quality_score}/100</span>` : ""}
+            <span class="badge badge-purple">${esc(t.difficulty || "medium")}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function selectTask(path) {
+      state.selectedTaskPath = path;
+      renderTasksList(state.overview?.tasks || []);
+      const panel = document.getElementById("task-detail-panel");
+      panel.innerHTML = '<div class="empty-state">Loading task inspection...</div>';
+      try {
+        const d = await apiFetch(`/api/tasks/detail?path=${encodeURIComponent(path)}`);
+        state.selectedTaskDetail = d;
+        const spec = d.task_spec || {};
+        const val = d.validation;
+        const qual = d.qualification;
+        const q = d.quality;
+        const mut = d.mutation;
+        const matchedRepo = resolveRepoPathForTask(d);
+
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">${esc(d.task_id)} — ${esc(d.title)}</h3>
+              <div class="mono" style="color:var(--text-muted); margin-top:4px;">
+                Task: ${esc(d.path)} · Source Repo: ${esc(matchedRepo)}
+              </div>
+            </div>
+            <div class="actions-row">
+              <button class="sm success" onclick="submitTaskAction('/api/actions/verify-task', '${esc(d.path)}', true)" title="Runs Validate -> Quality Assess -> AST Mutate -> Qualify Q1–Q9 automatically">▶ Run Complete Verification</button>
+              <button class="sm" onclick="submitTaskAction('/api/actions/validate', '${esc(d.path)}', true)">Validate</button>
+              <button class="sm" onclick="submitTaskAction('/api/actions/quality-assess', '${esc(d.path)}')">Quality</button>
+              <button class="sm" onclick="submitTaskAction('/api/actions/quality-mutate', '${esc(d.path)}')">Mutate</button>
+              <button class="sm" onclick="submitTaskAction('/api/actions/qualify', '${esc(d.path)}')">Qualify Q1–Q9</button>
+              ${d.readme_markdown ? `<button class="sm" onclick="toggleReportPanel('task-readme-panel')">View README</button>` : ""}
+              <button class="sm danger" onclick="deleteArtifact('${esc(d.path)}', 'Task ${esc(d.task_id)}')">Delete</button>
+            </div>
+          </div>
+
+          ${(d.artifact_files || []).length ? `
+            <div style="margin-bottom:10px; font-size:12px;">
+              <strong style="color:var(--text-muted);">Saved Artifacts:</strong>
+              <div class="pill-row">
+                ${(d.artifact_files || []).map(f => `<span class="badge badge-gray mono" style="text-transform:none;">${esc(f)}</span>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          ${d.readme_markdown ? `
+            <div id="task-readme-panel" class="hidden" style="margin-bottom:12px;">
+              ${renderMarkdown(d.readme_markdown)}
+            </div>
+          ` : ""}
+
+          <div style="font-size:13.5px; line-height:1.55; margin-bottom:14px;">
+            ${esc(spec.problem_statement || "No problem statement.")}
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">Requirements &amp; Acceptance Criteria</strong>
+              <ul style="font-size:12.5px; padding-left:18px; margin:8px 0;">
+                ${(spec.requirements || []).map(r => `<li>${esc(formatItem(r))}</li>`).join("")}
+                ${(spec.acceptance_criteria || []).map(a => `<li><em>AC:</em> ${esc(formatItem(a))}</li>`).join("")}
+              </ul>
+            </div>
+            <div>
+              <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">6-Dimension Quality Score (${q ? q.overall_score + '/100 · ' + q.quality_band : 'N/A'})</strong>
+              ${q && q.dimensions ? Object.values(q.dimensions).map(dim => `
+                <div style="margin-top:6px; font-size:12px;">
+                  <div style="display:flex; justify-content:space-between;">
+                    <span>${esc(dim.dimension)}</span>
+                    <span>${dim.score} / ${dim.max_score}</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${(dim.score / dim.max_score) * 100}%"></div></div>
+                </div>
+              `).join("") : '<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Click Run Complete Verification to compute full score.</div>'}
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">Reference Solution Patch (Unified Diff)</strong>
+            <pre class="code-box">${formatDiff(d.reference_patch)}</pre>
+          </div>
+
+          ${val ? `
+            <div style="margin-top:16px;">
+              <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">Differential Validation (${statusBadge(val.overall_passed ? 'PASS' : 'FAIL')} · Worktree Execution)</strong>
+              <div style="font-size:12px; color:var(--text-muted); margin:4px 0;">
+                Phase A proves new feature tests FAIL on untouched base code. Phase B proves feature &amp; regression tests PASS after applying the reference patch.
+              </div>
+              <div class="table-wrap" style="margin-top:6px;">
+                <table>
+                  <thead><tr><th>Phase</th><th>Check</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
+                  <tbody>
+                    ${(val.results || []).map(c => `
+                      <tr>
+                        <td>${esc(c.phase)}</td>
+                        <td>${esc(c.kind)} (${esc(c.name)})</td>
+                        <td>${esc(c.expected_outcome)}</td>
+                        <td>${esc(c.actual_outcome || c.status)}</td>
+                        <td>${c.gate_passed ? '<span class="badge badge-green">PASS</span>' : '<span class="badge badge-red">FAIL</span>'}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+              ${(val.failure_reasons || []).length ? `<div style="margin-top:8px; color:var(--red-text); font-size:12.5px;"><strong>Failure Notes:</strong> ${esc(val.failure_reasons.join(" | "))}</div>` : ""}
+            </div>
+          ` : ''}
+
+          ${qual ? `
+            <div style="margin-top:16px;">
+              <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">Qualification Gates Q1–Q9 (${statusBadge(qual.status)})</strong>
+              <div class="table-wrap" style="margin-top:6px;">
+                <table>
+                  <thead><tr><th>Gate</th><th>Status</th><th>Reason</th></tr></thead>
+                  <tbody>
+                    ${(qual.gates || []).map(g => `
+                      <tr>
+                        <td class="mono">${esc(g.gate_id || g.name)}</td>
+                        <td>${statusBadge(g.status)}</td>
+                        <td style="font-size:12px; color:var(--text-muted);">${esc(g.reason || g.diagnostic_message || "")}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ''}
+
+          ${mut ? `
+            <div style="margin-top:16px;">
+              <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">AST Mutation Testing</strong>
+              <div style="font-size:13px; margin-top:6px;">
+                Mutation Kill Score: <strong>${mut.mutation_score != null ? (mut.mutation_score * 100).toFixed(1) + '%' : 'N/A'}</strong>
+                (Killed: ${mut.killed_mutants ?? 0}, Survived: ${mut.survived_mutants ?? 0}, Total Mutants: ${mut.total_generated ?? 0})
+              </div>
+            </div>
+          ` : ''}
+
+          ${(d.test_files || []).length ? `
+            <div style="margin-top:16px;">
+              <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">Generated Feature &amp; Regression Tests (${d.test_files.length})</strong>
+              ${d.test_files.map(tf => `
+                <div style="margin-top:8px;">
+                  <div class="mono" style="color:var(--accent);">${esc(tf.name)}</div>
+                  <pre class="code-box">${esc(tf.content)}</pre>
+                </div>
+              `).join("")}
+            </div>
+          ` : ''}
+        `;
+      } catch (err) {
+        panel.innerHTML = `<div class="empty-state" style="color:var(--red);">${esc(err.message)}</div>`;
+      }
+    }
+
+    function datasetReposById() {
+      const map = {};
+      for (const ds of (state.overview?.datasets || [])) {
+        map[ds.dataset_id] = ds.repositories || [];
+      }
+      return map;
+    }
+
+    function evalMatchesRepoFilter(ev, dsReposMap) {
+      if (!state.repoFilter) return true;
+      const map = dsReposMap || datasetReposById();
+      const repos = map[ev.dataset_id] || [];
+      if (repos.length) return repoNameMatchesFilter(repos);
+      return String(ev.dataset_id || "").toLowerCase().includes(state.repoFilter.toLowerCase());
+    }
+
+    function renderDatasets(datasets) {
+      const el = document.getElementById("datasets-container");
+      const visible = (datasets || []).filter(ds => !state.repoFilter || repoNameMatchesFilter(ds.repositories || []) || String(ds.dataset_id || "").toLowerCase().includes(state.repoFilter.toLowerCase()));
+      if (!visible.length) {
+        el.innerHTML = state.repoFilter
+          ? `<div class="empty-state">No datasets found for repository <strong>${esc(state.repoFilter)}</strong>.</div>`
+          : '<div class="empty-state">No datasets built yet. Build one above once you have verified tasks.</div>';
+        return;
+      }
+      el.innerHTML = visible.map(ds => {
+        const repoBadges = (ds.repositories || []).map(r => `<span class="badge badge-blue">${esc(r)}</span>`).join(" ");
+        return `
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">${esc(ds.dataset_id)} <span class="mono" style="color:var(--text-muted); font-weight:400;">(${esc(ds.path)})</span></h3>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                Tasks: <strong>${ds.task_count}</strong> (Qualified: ${ds.qualified_count}, Provisional: ${ds.provisional_count}) ·
+                SHA-256: <span class="mono">${esc((ds.content_hash || "").slice(0, 16))}...</span>
+              </div>
+              ${repoBadges ? `<div class="pill-row" style="margin-top:6px;">${repoBadges}</div>` : ""}
+            </div>
+            <div class="actions-row">
+              <button class="sm" onclick="verifyDataset('${esc(ds.path)}')">Verify Checksums</button>
+              <button class="sm primary" onclick="prefillEvaluate('${esc(ds.path)}')">Evaluate Agent &rarr;</button>
+              <button class="sm danger" onclick="deleteArtifact('${esc(ds.path)}', 'Dataset ${esc(ds.dataset_id)}')">Delete</button>
+            </div>
+          </div>
+          <div id="ds-verify-${esc(ds.path.replace(/[^a-zA-Z0-9]/g, '_'))}"></div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    async function verifyDataset(path) {
+      const targetId = "ds-verify-" + path.replace(/[^a-zA-Z0-9]/g, "_");
+      const box = document.getElementById(targetId);
+      box.innerHTML = '<span style="font-size:12px; color:var(--text-muted);">Verifying SHA-256 manifests and task artifacts...</span>';
+      try {
+        const res = await apiFetch(`/api/datasets/verify?path=${encodeURIComponent(path)}`);
+        box.innerHTML = `
+          <div style="margin-top:8px; padding:10px; border-radius:8px; background:var(--bg); border:1px solid var(--border); font-size:12.5px;">
+            ${res.is_valid ? '<span class="badge badge-green">INTEGRITY VERIFIED (PASS)</span>' : '<span class="badge badge-red">TAMPER / CORRUPTION DETECTED</span>'}
+            <span style="margin-left:10px;">Tasks Verified: <strong>${res.tasks_verified ?? res.task_count ?? 0}</strong></span>
+            ${(res.errors || []).length ? `<div style="color:var(--red); margin-top:6px;">${esc(res.errors.join("; "))}</div>` : ""}
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div style="color:var(--red); font-size:12px;">${esc(err.message)}</div>`;
+      }
+    }
+
+    function prefillEvaluate(dsPath) {
+      switchTab("evaluations");
+      document.getElementById("eval-ds").value = dsPath;
+      const sel = document.getElementById("eval-ds-select");
+      if (sel) sel.value = dsPath;
+    }
+
+    function renderEvaluationsList(runs) {
+      const el = document.getElementById("evaluations-list");
+      const dsRepos = datasetReposById();
+      const visible = (runs || []).filter(r => evalMatchesRepoFilter(r, dsRepos));
+      if (!visible.length) {
+        el.innerHTML = state.repoFilter
+          ? `<div class="empty-state">No evaluation runs found for repository <strong>${esc(state.repoFilter)}</strong>.</div>`
+          : '<div class="empty-state">No evaluation runs found yet. Click <strong>▶ Run Evaluation</strong> above or <strong>▶ Run 5s Demo</strong>.</div>';
+        return;
+      }
+      el.innerHTML = visible.map(r => `
+        <div class="list-item ${state.selectedEvalPath === r.path ? 'selected' : ''}" onclick="selectEvaluation('${esc(r.path)}')">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${esc(r.run_id)}</strong>
+            ${r.is_mock ? '<span class="badge badge-amber">Mock Agent</span>' : '<span class="badge badge-blue">Real CLI Agent</span>'}
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin:4px 0;">
+            Dataset: ${esc(r.dataset_id)} · Pass@1: <strong>${(r.pass_at_1 * 100).toFixed(1)}%</strong> (${r.passed_tasks}/${r.evaluated_tasks})
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${statusBadge(r.sandbox_provenance)}
+            <span class="mono" style="color:var(--text-muted); font-size:11px;">${esc(r.path)}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function selectEvaluation(path) {
+      state.selectedEvalPath = path;
+      renderEvaluationsList(state.overview?.evaluations || []);
+      const panel = document.getElementById("evaluation-detail-panel");
+      panel.innerHTML = '<div class="empty-state">Loading evaluation manifest and verifying SHA-256 seals...</div>';
+      try {
+        const d = await apiFetch(`/api/evaluations/detail?path=${encodeURIComponent(path)}`);
+        state.selectedEvalDetail = d;
+        const m = d.manifest || {};
+        const metrics = m.metrics || {};
+        const v = d.verification || {};
+
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">${esc(m.run_id)}</h3>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                Agent: <strong>${esc(m.agent_id)}</strong> (${m.is_mock ? 'Simulated Mock' : 'Real CLI'}) ·
+                Provenance: ${statusBadge(m.sandbox_provenance)}
+              </div>
+            </div>
+            <div class="actions-row">
+              ${v.is_valid ? '<span class="badge badge-green">UNTAMPERED SEAL (PASS)</span>' : '<span class="badge badge-red">TAMPER CHECK FAILED</span>'}
+              ${d.report_markdown ? `<button class="sm" onclick="toggleReportPanel('eval-report-panel')">View Full Report</button>` : ""}
+              ${d.report_markdown ? `<button class="sm" onclick="downloadTextFile('${esc(m.run_id || "evaluation")}-report.md', state.selectedEvalDetail?.report_markdown || '')">Download .md</button>` : ""}
+              <button class="sm danger" onclick="deleteArtifact('${esc(path)}', 'Evaluation ${esc(m.run_id || path)}')">Delete</button>
+            </div>
+          </div>
+
+          ${d.report_markdown ? `
+            <div id="eval-report-panel" class="hidden" style="margin-bottom:14px;">
+              ${renderMarkdown(d.report_markdown)}
+            </div>
+          ` : ""}
+
+          <div class="grid-4" style="margin-bottom:14px;">
+            <div class="card" style="padding:12px;">
+              <div class="kpi-label">Pass@1</div>
+              <div class="kpi-val" style="font-size:22px;">${((metrics.pass_at_1 || 0) * 100).toFixed(1)}%</div>
+            </div>
+            <div class="card" style="padding:12px;">
+              <div class="kpi-label">Success Rate</div>
+              <div class="kpi-val" style="font-size:22px;">${((metrics.task_success_rate || 0) * 100).toFixed(1)}%</div>
+            </div>
+            <div class="card" style="padding:12px;">
+              <div class="kpi-label">Mean Agent Time</div>
+              <div class="kpi-val" style="font-size:22px;">${(metrics.mean_agent_duration_seconds || 0).toFixed(2)}s</div>
+            </div>
+            <div class="card" style="padding:12px;">
+              <div class="kpi-label">Sealed Files Verified</div>
+              <div class="kpi-val" style="font-size:22px;">${v.checked_files || 0}</div>
+            </div>
+          </div>
+
+          <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">Task &amp; Attempt Breakdown</strong>
+          <div class="table-wrap" style="margin-top:6px;">
+            <table>
+              <thead><tr><th>Task ID</th><th>Attempt</th><th>Status</th><th>Provenance</th><th>Diagnostics</th></tr></thead>
+              <tbody>
+                ${(m.task_summaries || []).flatMap(ts => (ts.attempts || []).map(att => `
+                  <tr>
+                    <td class="mono">${esc(ts.task_id)}</td>
+                    <td>#${att.attempt_number}</td>
+                    <td>${statusBadge(att.status)}</td>
+                    <td>${statusBadge(att.sandbox_provenance)}</td>
+                    <td style="font-size:12px; color:var(--text-muted);">${esc(att.diagnostics || "OK")}</td>
+                  </tr>
+                `)).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          ${(m.task_summaries || []).some(ts => (ts.attempts || []).some(a => a.candidate_patch_diff)) ? `
+            <div style="margin-top:16px;">
+              <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">Candidate Patch Diffs</strong>
+              ${(m.task_summaries || []).flatMap(ts => (ts.attempts || []).filter(a => a.candidate_patch_diff).slice(0, 2).map(att => `
+                <div style="margin-top:8px;">
+                  <div class="mono" style="color:var(--accent);">${esc(att.attempt_id)} (${esc(ts.task_id)})</div>
+                  <pre class="code-box">${formatDiff(att.candidate_patch_diff)}</pre>
+                </div>
+              `)).join("")}
+            </div>
+          ` : ''}
+        `;
+      } catch (err) {
+        panel.innerHTML = `<div class="empty-state" style="color:var(--red);">${esc(err.message)}</div>`;
+      }
+    }
+
+    function setReportFilter(kind) {
+      state.reportFilter = kind || "all";
+      renderReportsHub(state.overview || {});
+    }
+
+    function toggleReportFormatMode() {
+      state.reportRawMode = !state.reportRawMode;
+      if (state.selectedReportId) selectReport(state.selectedReportId, true);
+    }
+
+    function renderReportsHub(data) {
+      const items = [];
+      const hk = data.hackathon;
+      if (hk) {
+        items.push({
+          id: "hackathon:challenge01",
+          kind: "hackathon",
+          title: "Challenge 01 Submission Evidence",
+          subtitle: "Innodata AI Hackathon · 5-Criterion Rubric & Variation",
+          status: "ready",
+          filename: "codeforge-hackathon-evidence.md",
+          data: hk,
+        });
+      }
+      const dsRepos = datasetReposById();
+      for (const a of (data.analyses || [])) {
+        if (!repoNameMatchesFilter(a.repository_name)) continue;
+        items.push({
+          id: `analysis:${a.path}`,
+          kind: "analysis",
+          title: `Analysis: ${a.repository_name}`,
+          subtitle: `${a.total_files ?? 0} files · ${a.total_opportunities ?? 0} opportunities`,
+          status: "passed",
+          filename: `${a.repository_name || "analysis"}-report.md`,
+          data: a,
+        });
+      }
+      for (const t of (data.tasks || [])) {
+        if (!repoNameMatchesFilter(t.repository_name)) continue;
+        items.push({
+          id: `task:${t.path}`,
+          kind: "task",
+          title: `Task Report: ${t.task_id}`,
+          subtitle: `${t.title} · Quality ${t.quality_score ?? "N/A"}/100`,
+          status: t.qualification_status || t.validation_status || "unvalidated",
+          filename: `${t.task_id}-report.md`,
+          data: t,
+        });
+      }
+      for (const ds of (data.datasets || [])) {
+        if (state.repoFilter && !repoNameMatchesFilter(ds.repositories || []) && !String(ds.dataset_id || "").toLowerCase().includes(state.repoFilter.toLowerCase())) continue;
+        items.push({
+          id: `dataset:${ds.path}`,
+          kind: "dataset",
+          title: `Dataset: ${ds.dataset_id}`,
+          subtitle: `${ds.task_count} task(s) · SHA-256 ${ds.has_sha256 ? "Signed" : "Unsigned"}`,
+          status: ds.has_sha256 ? "valid" : "provisional",
+          filename: `${ds.dataset_id}-dataset.json`,
+          data: ds,
+        });
+      }
+      for (const ev of (data.evaluations || [])) {
+        if (!evalMatchesRepoFilter(ev, dsRepos)) continue;
+        items.push({
+          id: `evaluation:${ev.path}`,
+          kind: "evaluation",
+          title: `Evaluation: ${ev.run_id}`,
+          subtitle: `Agent ${ev.agent_id} · Pass@1 ${(ev.pass_at_1 * 100).toFixed(1)}%`,
+          status: ev.sandbox_provenance || "completed",
+          filename: `${ev.run_id}-report.md`,
+          data: ev,
+        });
+      }
+
+      state.reportItems = items;
+      const cntEl = document.getElementById("cnt-reports");
+      if (cntEl) cntEl.textContent = items.length;
+
+      const kinds = ["all", "hackathon", "analysis", "task", "dataset", "evaluation"];
+      for (const k of kinds) {
+        const b = document.getElementById(`rep-filter-${k}`);
+        if (b) b.classList.toggle("primary", state.reportFilter === k);
+      }
+
+      const filtered = state.reportFilter === "all"
+        ? items
+        : items.filter(i => i.kind === state.reportFilter);
+
+      const listEl = document.getElementById("reports-list");
+      if (!listEl) return;
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty-state">No reports in this category yet.</div>';
+        const panel = document.getElementById("report-detail-panel");
+        if (panel) panel.innerHTML = '<div class="empty-state">No reports match the current filter. Select another category/repository or run the pipeline.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => `
+        <div class="list-item ${state.selectedReportId === item.id ? "selected" : ""}" onclick="selectReport('${esc(item.id)}')">
+          <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
+            <strong style="font-size:13px;">${esc(item.title)}</strong>
+            ${statusBadge(item.status)}
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">${esc(item.subtitle)}</div>
+          <div style="margin-top:6px;">
+            <span class="badge badge-blue">${esc(item.kind)}</span>
+          </div>
+        </div>
+      `).join("");
+
+      const activeExists = filtered.some(i => i.id === state.selectedReportId);
+      if (activeExists) {
+        selectReport(state.selectedReportId, true);
+      } else if (filtered.length > 0) {
+        selectReport(filtered[0].id, true);
+      }
+    }
+
+    async function selectReport(reportId, skipListRedraw) {
+      state.selectedReportId = reportId;
+      if (!skipListRedraw && state.overview) {
+        renderReportsHub(state.overview);
+        return;
+      }
+      const item = (state.reportItems || []).find(i => i.id === reportId);
+      const panel = document.getElementById("report-detail-panel");
+      if (!item || !panel) return;
+      const fmtBtn = `<button class="sm" onclick="toggleReportFormatMode()">${state.reportRawMode ? "Formatted View" : "Raw Markdown"}</button>`;
+
+      if (item.kind === "hackathon") {
+        const hk = item.data;
+        const md = hk.report_markdown || "";
+        state.activeReportDetailText = md;
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">${esc(hk.challenge)}</h3>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">${esc(hk.event)} · Live Workspace Compliance Report</div>
+            </div>
+            <div class="actions-row">
+              ${fmtBtn}
+              <button class="sm primary" onclick="downloadTextFile('${esc(item.filename)}', state.activeReportDetailText || '')">Download .md</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table>
+              <thead><tr><th>Criterion</th><th>Weight</th><th>Status</th><th>Evidence</th></tr></thead>
+              <tbody>
+                ${(hk.criteria || []).map(c => `
+                  <tr>
+                    <td><strong>${esc(c.name)}</strong></td>
+                    <td><span class="badge badge-blue">${esc(c.weight_pct)}%</span></td>
+                    <td>${statusBadge(c.status)}</td>
+                    <td style="font-size:12.5px; color:var(--text-muted);">${esc(c.summary)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          ${state.reportRawMode ? `<pre class="code-box" style="max-height:440px;">${esc(md)}</pre>` : renderMarkdown(md)}
+        `;
+        return;
+      }
+
+      if (item.kind === "analysis") {
+        const a = item.data;
+        const text = a.report_markdown || JSON.stringify(a.manifest || {}, null, 2);
+        state.activeReportDetailText = text;
+        const langs = (a.languages || []).map(l =>
+          typeof l === "object"
+            ? `<span class="badge badge-gray">${esc(l.language)}: ${esc(l.files)} (${esc(l.percentage)}%)</span>`
+            : `<span class="badge badge-gray">${esc(l)}</span>`
+        ).join("");
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Repository Analysis Report — ${esc(a.repository_name)}</h3>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+                Commit: <span class="mono">${esc((a.commit_sha || "").slice(0, 12))}</span> · Branch: <strong>${esc(a.branch || "HEAD")}</strong> · Files: <strong>${esc(a.total_files ?? 0)}</strong> · Opportunities: <strong>${esc(a.total_opportunities ?? 0)}</strong>
+              </div>
+              ${langs ? `<div class="pill-row">${langs}</div>` : ""}
+            </div>
+            <div class="actions-row">
+              ${fmtBtn}
+              <button class="sm" onclick="switchTab('analyses')">Open in Step 1</button>
+              <button class="sm primary" onclick="downloadTextFile('${esc(item.filename)}', state.activeReportDetailText || '')">Download .md</button>
+              <button class="sm danger" onclick="deleteArtifact('${esc(a.path)}', 'Analysis ${esc(a.repository_name)}')">Delete</button>
+            </div>
+          </div>
+          ${(state.reportRawMode || !a.report_markdown) ? `<pre class="code-box" style="max-height:480px;">${esc(text)}</pre>` : renderMarkdown(text)}
+        `;
+        return;
+      }
+
+      if (item.kind === "task") {
+        panel.innerHTML = '<div class="empty-state">Loading full task verification report...</div>';
+        try {
+          const d = await apiFetch(`/api/tasks/detail?path=${encodeURIComponent(item.data.path)}`);
+          const spec = d.task_spec || {};
+          const val = d.validation;
+          const qual = d.qualification;
+          const q = d.quality;
+          const mut = d.mutation;
+          state.activeReportDetailText = d.readme_markdown || JSON.stringify(d, null, 2);
+
+          panel.innerHTML = `
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">${esc(d.task_id)} — ${esc(d.title)}</h3>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+                  Repo: <strong>${esc(d.repository_name || "N/A")}</strong> · Provider: <strong>${esc(d.provider || "unknown")}</strong> · Quality: <strong>${q ? q.overall_score + "/100" : "N/A"}</strong>
+                </div>
+              </div>
+              <div class="actions-row">
+                ${fmtBtn}
+                <button class="sm" onclick="selectTask('${esc(d.path)}'); switchTab('tasks');">Open in Step 2</button>
+                <button class="sm primary" onclick="downloadTextFile('${esc(item.filename)}', state.activeReportDetailText || '')">Download .md</button>
+                <button class="sm danger" onclick="deleteArtifact('${esc(d.path)}', 'Task ${esc(d.task_id)}')">Delete</button>
+              </div>
+            </div>
+            <div style="font-size:13px; line-height:1.5; margin-bottom:12px;">${esc(spec.problem_statement || "")}</div>
+            ${val ? `
+              <div style="margin-bottom:12px;">
+                <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">Differential Validation (${statusBadge(val.overall_passed ? "PASS" : "FAIL")})</strong>
+                <div class="table-wrap" style="margin-top:6px;">
+                  <table>
+                    <thead><tr><th>Phase</th><th>Check</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
+                    <tbody>
+                      ${(val.results || []).map(c => `<tr><td>${esc(c.phase)}</td><td>${esc(c.kind)}</td><td>${esc(c.expected_outcome)}</td><td>${esc(c.actual_outcome || c.status)}</td><td>${c.gate_passed ? '<span class="badge badge-green">PASS</span>' : '<span class="badge badge-red">FAIL</span>'}</td></tr>`).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : '<div class="callout-muted">Validation has not been run for this task yet.</div>'}
+            ${qual ? `
+              <div style="margin-bottom:12px;">
+                <strong style="font-size:12px; text-transform:uppercase; color:var(--text-muted);">Qualification Gates Q1–Q9 (${statusBadge(qual.status)})</strong>
+                <div class="table-wrap" style="margin-top:6px;">
+                  <table>
+                    <thead><tr><th>Gate</th><th>Status</th><th>Details</th></tr></thead>
+                    <tbody>
+                      ${(qual.gates || []).map(g => `<tr><td class="mono">${esc(g.gate_id || g.name)}</td><td>${statusBadge(g.status)}</td><td style="font-size:12px; color:var(--text-muted);">${esc(g.reason || g.diagnostic_message || "")}</td></tr>`).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ""}
+            ${mut ? `<div style="margin-bottom:12px; font-size:13px;"><strong>AST Mutation Score:</strong> ${mut.mutation_score != null ? (mut.mutation_score * 100).toFixed(1) + "%" : "N/A"} (Killed ${mut.killed_mutants ?? 0}/${mut.total_generated ?? 0})</div>` : ""}
+            ${d.readme_markdown ? (state.reportRawMode ? `<pre class="code-box" style="max-height:360px;">${esc(d.readme_markdown)}</pre>` : renderMarkdown(d.readme_markdown)) : ""}
+          `;
+        } catch (err) {
+          panel.innerHTML = `<div class="empty-state" style="color:var(--red);">${esc(err.message)}</div>`;
+        }
+        return;
+      }
+
+      if (item.kind === "dataset") {
+        panel.innerHTML = '<div class="empty-state">Verifying dataset SHA-256 manifest...</div>';
+        try {
+          const ds = item.data;
+          const ver = await apiFetch(`/api/datasets/verify?path=${encodeURIComponent(ds.path)}`);
+          state.activeReportDetailText = JSON.stringify({ manifest: ds.manifest, verification: ver }, null, 2);
+          panel.innerHTML = `
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Dataset Integrity Report — ${esc(ds.dataset_id)}</h3>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Tasks: <strong>${ds.task_count}</strong> (Qualified: ${ds.qualified_count}, Provisional: ${ds.provisional_count})</div>
+              </div>
+              <div class="actions-row">
+                ${ver.is_valid ? '<span class="badge badge-green">SHA-256 VERIFIED</span>' : '<span class="badge badge-red">INTEGRITY FAILED</span>'}
+                <button class="sm primary" onclick="downloadTextFile('${esc(item.filename)}', state.activeReportDetailText || '')">Download .json</button>
+                <button class="sm danger" onclick="deleteArtifact('${esc(ds.path)}', 'Dataset ${esc(ds.dataset_id)}')">Delete</button>
+              </div>
+            </div>
+            <pre class="code-box" style="max-height:460px;">${esc(JSON.stringify(ds.manifest || {}, null, 2))}</pre>
+          `;
+        } catch (err) {
+          panel.innerHTML = `<div class="empty-state" style="color:var(--red);">${esc(err.message)}</div>`;
+        }
+        return;
+      }
+
+      if (item.kind === "evaluation") {
+        panel.innerHTML = '<div class="empty-state">Loading sealed evaluation report...</div>';
+        try {
+          const d = await apiFetch(`/api/evaluations/detail?path=${encodeURIComponent(item.data.path)}`);
+          const m = d.manifest || {};
+          const metrics = m.metrics || {};
+          const v = d.verification || {};
+          const text = d.report_markdown || JSON.stringify(m, null, 2);
+          state.activeReportDetailText = text;
+          panel.innerHTML = `
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Evaluation Report — ${esc(m.run_id)}</h3>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+                  Agent: <strong>${esc(m.agent_id)}</strong> · Pass@1: <strong>${((metrics.pass_at_1 || 0) * 100).toFixed(1)}%</strong> · Seal: ${v.is_valid ? "UNTAMPERED" : "FAILED"}
+                </div>
+              </div>
+              <div class="actions-row">
+                ${fmtBtn}
+                <button class="sm" onclick="selectEvaluation('${esc(item.data.path)}'); switchTab('evaluations');">Open in Step 4</button>
+                <button class="sm primary" onclick="downloadTextFile('${esc(item.filename)}', state.activeReportDetailText || '')">Download .md</button>
+                <button class="sm danger" onclick="deleteArtifact('${esc(item.data.path)}', 'Evaluation ${esc(m.run_id || item.data.path)}')">Delete</button>
+              </div>
+            </div>
+            ${(state.reportRawMode || !d.report_markdown) ? `<pre class="code-box" style="max-height:480px;">${esc(text)}</pre>` : renderMarkdown(text)}
+          `;
+        } catch (err) {
+          panel.innerHTML = `<div class="empty-state" style="color:var(--red);">${esc(err.message)}</div>`;
+        }
+      }
+    }
+
+    async function runAction(endpoint, payload) {
+      try {
+        const job = await apiFetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload || {}),
+        });
+        showToast(`Started: ${job.action || "pipeline job"}`);
+        toggleJobDrawer(true);
+        await refreshJobs();
+        startPolling();
+        return job;
+      } catch (err) {
+        showToast("Action failed: " + err.message, "error");
+      }
+    }
+
+    function submitCloneRepo() {
+      const url = document.getElementById("clone-url").value.trim();
+      if (!url) {
+        showToast("Please enter a public Git repository URL (https://...).", "error");
+        return;
+      }
+      runAction("/api/actions/clone-repo", {
+        repo_url: url,
+        branch: document.getElementById("clone-branch").value.trim() || null,
+        depth: parseInt(document.getElementById("clone-depth").value || "1", 10),
+        auto_analyze: document.getElementById("clone-auto-analyze").checked,
+      });
+    }
+
+    function submitAnalyze() {
+      runAction("/api/actions/analyze", {
+        repo_path: document.getElementById("analyze-repo").value,
+        output_dir: document.getElementById("analyze-out").value,
+      });
+    }
+
+    function submitGenerate() {
+      const repoSel = document.getElementById("gen-repo-select");
+      const repoInp = document.getElementById("gen-repo");
+      const candInp = document.getElementById("gen-candidate");
+      const candSel = document.getElementById("gen-candidate-select");
+      const model = document.getElementById("gen-model").value.trim();
+      const apiKey = document.getElementById("gen-api-key").value.trim();
+
+      const repoPath = (repoInp?.value?.trim()) || (repoSel?.value) || "examples/phase-7-demo/sample_repo";
+      const cand = (candInp?.value?.trim()) || (candSel?.value?.trim()) || null;
+
+      runAction("/api/actions/generate", {
+        repo_path: repoPath,
+        candidate_id: cand,
+        provider: document.getElementById("gen-provider").value,
+        model: model || null,
+        api_key: apiKey || null,
+        output_dir: document.getElementById("gen-out").value,
+      });
+    }
+
+    function submitTaskAction(endpoint, taskPath, isValidate) {
+      const allowLocal = document.getElementById("global-local-exec").checked;
+      if (isValidate) {
+        const resolvedRepo = resolveRepoPathForTask(state.selectedTaskDetail);
+        runAction(endpoint, {
+          repo_path: resolvedRepo,
+          task_path: taskPath,
+          allow_local_exec: allowLocal,
+        });
+      } else {
+        runAction(endpoint, {
+          task_path: taskPath,
+          allow_local_exec: allowLocal,
+          max_mutants: 3,
+        });
+      }
+    }
+
+    function submitDatasetBuild() {
+      runAction("/api/actions/dataset-build", {
+        name: document.getElementById("ds-name").value,
+        version: document.getElementById("ds-version").value,
+        input_dir: document.getElementById("ds-input").value,
+        output_dir: document.getElementById("ds-output").value,
+        include_provisional: document.getElementById("ds-provisional").checked,
+      });
+    }
+
+    function submitEvaluateRun() {
+      const scen = document.getElementById("eval-scenario").value;
+      const dsInp = document.getElementById("eval-ds");
+      const dsSel = document.getElementById("eval-ds-select");
+      const datasetPath = (dsInp?.value?.trim()) || (dsSel?.value) || "datasets/demo-bench/1.0.0";
+      let outDir = (document.getElementById("eval-out").value || "").trim();
+      if (!outDir || outDir === "evaluations/run-ui-001") {
+        const dsSlug = (datasetPath.split(/[\\/]/).filter(Boolean).slice(-2, -1)[0] || "dataset")
+          .replace(/[^a-zA-Z0-9._-]+/g, "-").toLowerCase();
+        const shortTs = Date.now().toString(36).slice(-5);
+        outDir = `evaluations/${dsSlug}-run-${shortTs}`;
+      }
+      runAction("/api/actions/evaluate-run", {
+        dataset_path: datasetPath,
+        agent: document.getElementById("eval-agent").value,
+        attempts: parseInt(document.getElementById("eval-attempts").value || "1", 10),
+        scenario: scen || null,
+        allow_local_exec: document.getElementById("global-local-exec").checked,
+        out_dir: outDir,
+      });
+    }
+
+    async function refreshJobs() {
+      const data = await apiFetch("/api/jobs");
+      state.jobs = data.jobs || [];
+
+      for (const j of state.jobs) {
+        const prev = state.lastToastJobStatus[j.job_id];
+        if (prev && (prev === "queued" || prev === "running")) {
+          if (j.status === "succeeded") {
+            showToast(`✓ ${j.action} completed (${j.duration_seconds ?? 0}s)`, "success");
+          } else if (j.status === "failed") {
+            showToast(`✕ ${j.action} failed (exit ${j.exit_code ?? 1})`, "error");
+          }
+        }
+        state.lastToastJobStatus[j.job_id] = j.status;
+      }
+
+      renderJobs(state.jobs);
+      const active = state.jobs.some(j => j.status === "queued" || j.status === "running");
+      const latest = state.jobs[0];
+      document.getElementById("job-active-indicator").innerHTML = active
+        ? `<span class="badge badge-amber">Running Pipeline Action...</span>`
+        : (latest
+            ? `${statusBadge(latest.status)} <span style="margin-left:6px;">${esc(latest.action)} (${state.jobs.length} total)</span>`
+            : `${state.jobs.length} job(s) recorded`);
+      if (!active && state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+        const ov = await apiFetch("/api/overview");
+        state.overview = ov;
+        renderOverview(ov);
+        populateFormSelectors(ov);
+        renderRepos(ov.repositories || []);
+        renderAnalyses(ov.analyses || []);
+        renderTasksList(ov.tasks || []);
+        renderDatasets(ov.datasets || []);
+        renderEvaluationsList(ov.evaluations || []);
+        renderReportsHub(ov);
+        if (state.selectedTaskPath) selectTask(state.selectedTaskPath);
+        if (state.selectedEvalPath) selectEvaluation(state.selectedEvalPath);
+      }
+    }
+
+    function startPolling() {
+      if (state.pollTimer) return;
+      state.pollTimer = setInterval(refreshJobs, 1200);
+    }
+
+    function renderJobs(jobs) {
+      const overviewHtml = jobs.length ? jobs.map(j => `
+        <div style="padding:10px 0; border-bottom:1px solid var(--border-subtle);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              ${statusBadge(j.status)}
+              <strong style="margin-left:8px;">${esc(j.action)}</strong>
+              <span class="mono" style="color:var(--text-muted); margin-left:8px;">${esc(j.display_command || j.command.join(" "))}</span>
+            </div>
+            <span style="font-size:12px; color:var(--text-muted);">
+              ${j.duration_seconds != null ? j.duration_seconds + "s" : ""} ${j.exit_code != null ? "(exit " + j.exit_code + ")" : ""}
+            </span>
+          </div>
+          ${(j.stdout || j.stderr || j.error) ? `<pre class="code-box" style="max-height:150px;">${esc((j.stdout || "") + (j.stderr ? "\n[STDERR]\n" + j.stderr : "") + (j.error ? "\n[ERROR]\n" + j.error : ""))}</pre>` : ""}
+        </div>
+      `).join("") : '<div style="padding:14px 0; color:var(--text-muted); font-size:12.5px;">No jobs run in this session yet.</div>';
+
+      const timeline = [
+        ...jobs.map(j => ({ kind: "job", created_at: j.created_at || "", j })),
+        ...(state.terminalNotes || []).map(n => ({ kind: "note", created_at: n.created_at || "", n })),
+      ].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+
+      const termHtml = timeline.map(entry => {
+        if (entry.kind === "note") {
+          const n = entry.n;
+          return `
+            <div class="term-entry">
+              <div class="term-cmd-line">
+                <div><span class="term-prompt">codeforge:${esc(n.cwd || ".")} $</span> <span class="term-cmd-text">${esc(n.command)}</span></div>
+                <span class="term-meta">${n.isError ? "error" : "builtin"}</span>
+              </div>
+              <div class="${n.isError ? "term-stderr" : "term-out"}">${esc(n.output)}</div>
+            </div>
+          `;
+        }
+        const j = entry.j;
+        const cmdShown = j.display_command || j.command.join(" ");
+        const cwdShown = j.cwd || ".";
+        const meta = j.status === "running" || j.status === "queued"
+          ? `[${j.status}...]`
+          : `[exit ${j.exit_code ?? "?"}${j.duration_seconds != null ? ` · ${j.duration_seconds}s` : ""}]`;
+        return `
+          <div class="term-entry">
+            <div class="term-cmd-line">
+              <div><span class="term-prompt">codeforge:${esc(cwdShown)} $</span> <span class="term-cmd-text">${esc(cmdShown)}</span></div>
+              <span class="term-meta">${esc(j.action)} ${esc(meta)}</span>
+            </div>
+            ${j.stdout ? `<div class="term-out">${esc(j.stdout)}</div>` : ""}
+            ${j.stderr ? `<div class="term-stderr">${esc(j.stderr)}</div>` : ""}
+            ${j.error ? `<div class="term-stderr">[ERROR] ${esc(j.error)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const terminalBody = document.getElementById("job-drawer-body");
+      if (terminalBody) {
+        terminalBody.innerHTML = termHtml || '<div style="color:#64748b;">Ready. Type a command below (e.g. codeforge --help, pytest -q, git status, help) or trigger any UI action above.</div>';
+        terminalBody.scrollTop = terminalBody.scrollHeight;
+      }
+      document.getElementById("overview-jobs").innerHTML = overviewHtml;
+    }
+
+    function setupTerminalKeyboard() {
+      const input = document.getElementById("terminal-input");
+      if (!input) return;
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitTerminalCommand();
+        } else if (e.key === "ArrowUp") {
+          if (state.terminalHistory.length > 0) {
+            e.preventDefault();
+            state.terminalHistoryIdx = Math.max(0, state.terminalHistoryIdx - 1);
+            input.value = state.terminalHistory[state.terminalHistoryIdx] || "";
+          }
+        } else if (e.key === "ArrowDown") {
+          if (state.terminalHistory.length > 0) {
+            e.preventDefault();
+            state.terminalHistoryIdx = Math.min(state.terminalHistory.length, state.terminalHistoryIdx + 1);
+            input.value = state.terminalHistory[state.terminalHistoryIdx] || "";
+          }
+        }
+      });
+    }
+
+    function applyTheme(theme) {
+      const target = theme === "dark" ? "dark" : "light";
+      if (target === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+      }
+      localStorage.setItem("codeforge_theme", target);
+      const btn = document.getElementById("theme-toggle-btn");
+      if (btn) btn.textContent = target === "dark" ? "Light Theme" : "Dark Theme";
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    applyTheme(localStorage.getItem("codeforge_theme") || "light");
+    setupTerminalKeyboard();
+    refreshAll();
+  </script>
+</body>
+</html>
