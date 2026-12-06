@@ -667,7 +667,7 @@ def create_app(workspace_root: Path | None = None) -> FastAPI:
                     f"Supported CLIs: {allowed_str}\n"
                     "Examples:\n"
                     "  codeforge --help\n"
-                    "  codeforge provider status --provider cohere\n"
+                    "  harbor lint examples/harbor-samples/click/tasks/click-choice-aliases\n"
                     "  python examples/phase-7-demo/run_demo.py\n"
                     "  pytest -q"
                 ),
@@ -711,6 +711,11 @@ def create_app(workspace_root: Path | None = None) -> FastAPI:
 
         if exe_name == "codeforge":
             cmd = jobs._codeforge_cmd() + tokens[1:]
+        elif exe_name == "harbor":
+            from codeforge.harbor.validator import find_harbor_executable
+
+            harbor_bin = find_harbor_executable() or "harbor"
+            cmd = [harbor_bin] + tokens[1:]
         elif exe_name in ("python", "python3"):
             cmd = [sys.executable] + tokens[1:]
         elif exe_name == "pytest":
