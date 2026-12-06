@@ -285,7 +285,7 @@ class WorkspaceDiscoveryService:
 
         for marker_name in ("package.json", "generation-package.json", "task.json"):
             for marker_path in sorted(self.workspace_root.rglob(marker_name)):
-                if any(p in marker_path.parts for p in (".venv", ".git", "node_modules", "__pycache__", "datasets")):
+                if any(p in marker_path.parts for p in (".venv", ".git", "node_modules", "__pycache__", "datasets", "dataset")):
                     continue
                 task_dir = marker_path.parent.resolve()
                 if task_dir in seen:
